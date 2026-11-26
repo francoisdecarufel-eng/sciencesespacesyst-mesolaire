@@ -1,0 +1,2696 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mission Système Solaire — Enseignement, Quiz & Corrigé</title>
+  <!-- Chargement de Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Polices ludiques et très lisibles (Fredoka pour les titres, Nunito pour le texte) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       STYLES THÈME ESPACE INTERGALACTIQUE & UI JEU VIDÉO
+       ========================================================================== */
+    :root {
+      --bg-deep: #060918;
+      --bg-space: #0d1433;
+      --card-bg: rgba(17, 25, 58, 0.88);
+      --card-border: rgba(99, 179, 237, 0.28);
+      --accent-cyan: #38bdf8;
+      --accent-purple: #a855f7;
+      --accent-gold: #fbbf24;
+      --accent-green: #34d399;
+      --accent-coral: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: radial-gradient(ellipse at top, #182252 0%, #090e26 55%, #050713 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    h1, h2, h3, h4, .font-game {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.015em;
+    }
+
+    /* Fond étoilé animé (canvas fixe en arrière-plan) */
+    #starfield-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Canvas des confettis au premier plan */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .app-layer {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Cartes vitrées cosmiques */
+    .space-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid var(--card-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Boutons style Jeu Vidéo 3D (Effet relief tactile) */
+    .btn-game {
+      font-family: 'Fredoka', sans-serif;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      position: relative;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-game:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .btn-game-cyan {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      box-shadow: 0 5px 0 #075985, 0 8px 20px rgba(56, 189, 248, 0.35);
+      color: #ffffff;
+    }
+    .btn-game-cyan:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-game-cyan:active:not(:disabled) { box-shadow: 0 2px 0 #075985; }
+
+    .btn-game-purple {
+      background: linear-gradient(180deg, #c084fc 0%, #7e22ce 100%);
+      box-shadow: 0 5px 0 #581c87, 0 8px 20px rgba(168, 85, 247, 0.35);
+      color: #ffffff;
+    }
+    .btn-game-purple:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-game-purple:active:not(:disabled) { box-shadow: 0 2px 0 #581c87; }
+
+    .btn-game-gold {
+      background: linear-gradient(180deg, #fcd34d 0%, #d97706 100%);
+      box-shadow: 0 5px 0 #92400e, 0 8px 20px rgba(251, 191, 36, 0.35);
+      color: #1e1b4b;
+    }
+    .btn-game-gold:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-game-gold:active:not(:disabled) { box-shadow: 0 2px 0 #92400e; }
+
+    .btn-game-green {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      box-shadow: 0 5px 0 #065f46, 0 8px 20px rgba(52, 211, 153, 0.35);
+      color: #022c22;
+    }
+    .btn-game-green:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-game-green:active:not(:disabled) { box-shadow: 0 2px 0 #065f46; }
+
+    .btn-game-slate {
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      box-shadow: 0 4px 0 #0f172a;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .btn-game-slate:hover:not(:disabled) { filter: brightness(1.12); }
+    .btn-game-slate:active:not(:disabled) { box-shadow: 0 1px 0 #0f172a; }
+
+    /* Boutons de choix de réponse du Quiz */
+    .quiz-option {
+      background: rgba(30, 41, 82, 0.9);
+      border: 2px solid rgba(125, 211, 252, 0.3);
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.9);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .quiz-option:hover:not(:disabled) {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+      transform: translateY(-2px);
+    }
+    .quiz-option:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.9);
+    }
+    .quiz-option.correct {
+      background: rgba(16, 185, 129, 0.25) !important;
+      border-color: #34d399 !important;
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.4) !important;
+      color: #ecfdf5 !important;
+    }
+    .quiz-option.wrong {
+      background: rgba(244, 63, 94, 0.22) !important;
+      border-color: #fb7185 !important;
+      box-shadow: 0 0 18px rgba(251, 113, 133, 0.35) !important;
+      color: #fff1f2 !important;
+    }
+
+    /* Onglets actifs */
+    .tab-btn {
+      transition: all 0.2s ease;
+      border: 2px solid transparent;
+    }
+    .tab-btn.active-tab {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(168, 85, 247, 0.32));
+      border-color: #38bdf8;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.32);
+      color: #ffffff;
+    }
+    .tab-btn:not(.active-tab) {
+      background: rgba(15, 23, 52, 0.72);
+      border-color: rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+    }
+    .tab-btn:not(.active-tab):hover {
+      background: rgba(30, 41, 82, 0.85);
+      color: #ffffff;
+      border-color: rgba(125, 211, 252, 0.45);
+    }
+
+    /* Animations subtiles pour les éléments d'interface */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSoft 3.4s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.25s ease-out both;
+    }
+
+    .sun-glow {
+      filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.65));
+    }
+
+    /* Planètes cliquables dans le schéma aligné (strictement fixes, aucun mouvement) */
+    .planet-node {
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: filter 0.2s ease;
+    }
+    .planet-node:hover {
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.7));
+    }
+    .planet-node.selected-planet {
+      filter: drop-shadow(0 0 14px #38bdf8);
+    }
+
+    /* Planètes cliquables dans le système solaire en orbite */
+    .orbit-planet-group {
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .orbit-planet-group:hover .orbit-planet-body {
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.9));
+    }
+    .orbit-path {
+      transition: stroke 0.25s ease, stroke-width 0.25s ease, opacity 0.25s ease;
+    }
+    .orbit-path.active-orbit {
+      stroke: #38bdf8;
+      stroke-width: 2.4;
+      opacity: 0.95;
+    }
+
+    /* Boutons de bascule Aligné / Système solaire */
+    .mode-switch-btn {
+      transition: all 0.2s ease;
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 52, 0.8);
+      color: #cbd5e1;
+    }
+    .mode-switch-btn:hover {
+      border-color: rgba(125, 211, 252, 0.55);
+      color: #ffffff;
+    }
+    .mode-switch-btn.active-mode {
+      background: linear-gradient(135deg, #0284c7 0%, #7e22ce 100%);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Réponse cachée en mode TNI (Corrigé) */
+    .answer-hidden .answer-content {
+      filter: blur(8px);
+      opacity: 0.18;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* Cercle vert "Encerclé" pour les QCM du corrigé */
+    .circled-answer {
+      border: 3px solid #34d399;
+      background: rgba(16, 185, 129, 0.2);
+      border-radius: 9999px;
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.35);
+    }
+
+    /* Styles d'impression propres pour le corrigé */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      #starfield-canvas, #confetti-canvas, header, .no-print {
+        display: none !important;
+      }
+      .space-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        color: #0f172a !important;
+        break-inside: avoid;
+      }
+      .answer-hidden .answer-content {
+        filter: none !important;
+        opacity: 1 !important;
+      }
+      .text-slate-200, .text-slate-300, .text-sky-200, .text-white {
+        color: #0f172a !important;
+      }
+      .text-emerald-300, .text-emerald-400 {
+        color: #047857 !important;
+      }
+      .text-amber-300 {
+        color: #b45309 !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500 selection:text-white">
+  <!-- Arrière-plan étoilé animé -->
+  <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+  <!-- Canvas pour les confettis de victoire -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Notification flottante (remplace alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Conteneur principal -->
+  <div class="app-layer max-w-6xl mx-auto px-3 sm:px-6 pb-16 pt-4">
+    <!-- ========================================================================
+         EN-TÊTE & NAVIGATION DES 3 ONGLETS
+         ======================================================================== -->
+    <header class="space-card rounded-3xl p-4 sm:p-5 mb-6 no-print">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Logo & Titre -->
+        <div class="flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-purple-600 flex items-center justify-center shadow-lg shadow-orange-500/30 shrink-0 animate-float">
+            <!-- Icône SVG planète aux anneaux -->
+            <svg viewBox="0 0 64 64" class="w-10 h-10" fill="none" aria-hidden="true">
+              <circle cx="32" cy="32" r="15" fill="#FDE047" />
+              <circle cx="27" cy="27" r="4" fill="#F59E0B" opacity="0.55" />
+              <ellipse cx="32" cy="32" rx="27" ry="9" transform="rotate(-22 32 32)" stroke="#E0F2FE" stroke-width="3.5" />
+              <path d="M18 32a14 14 0 0 1 28 0" fill="#FDE047" opacity="0.25" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-400/40">2e Cycle • 3e–4e année</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-400/40">Sciences & Technologie</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-white mt-0.5 leading-tight">
+              Mission <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-sky-300 to-purple-300">Système Solaire</span>
+            </h1>
+          </div>
+        </div>
+
+        <!-- Contrôles audio & score rapide -->
+        <div class="flex items-center gap-2.5 self-start md:self-center">
+          <div id="header-score-pill" class="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-900/70 border border-amber-400/30">
+            <span class="text-amber-300 text-lg">⭐</span>
+            <span class="text-xs text-slate-300 font-bold uppercase">Score Quiz :</span>
+            <span id="header-score-val" class="font-game text-amber-300 text-lg font-bold">0 / 20</span>
+          </div>
+          <button id="sound-toggle-btn" type="button" onclick="toggleSound()" class="btn-game btn-game-slate px-3.5 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-2" aria-label="Activer ou couper les sons">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-label" class="hidden sm:inline">Sons ON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barre de navigation des 3 onglets -->
+      <nav class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-5" role="tablist" aria-label="Sections de l'activité">
+        <button id="tab-btn-cours" role="tab" aria-selected="true" aria-controls="panel-cours" onclick="switchTab('cours')" class="tab-btn active-tab rounded-2xl px-4 py-3.5 font-game text-base sm:text-lg flex items-center justify-center gap-2.5">
+          <span class="text-xl">🔭</span>
+          <span>1. Enseignement</span>
+        </button>
+        <button id="tab-btn-quiz" role="tab" aria-selected="false" aria-controls="panel-quiz" onclick="switchTab('quiz')" class="tab-btn rounded-2xl px-4 py-3.5 font-game text-base sm:text-lg flex items-center justify-center gap-2.5">
+          <span class="text-xl">🚀</span>
+          <span>2. Quiz Système Solaire</span>
+          <span class="px-2 py-0.5 text-xs rounded-full bg-amber-400 text-slate-950 font-extrabold">20 Q</span>
+        </button>
+        <button id="tab-btn-corrige" role="tab" aria-selected="false" aria-controls="panel-corrige" onclick="switchTab('corrige')" class="tab-btn rounded-2xl px-4 py-3.5 font-game text-base sm:text-lg flex items-center justify-center gap-2.5">
+          <span class="text-xl">✅</span>
+          <span>3. Corrigé (1 à 16)</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ========================================================================
+         ONGLET 1 : ENSEIGNEMENT — LE SYSTÈME SOLAIRE
+         ======================================================================== -->
+    <section id="panel-cours" role="tabpanel" aria-labelledby="tab-btn-cours" class="space-y-6 animate-pop">
+      <!-- Bannière d'introduction -->
+      <div class="space-card rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-sky-500/15 blur-3xl pointer-events-none"></div>
+        <div class="flex flex-col lg:flex-row gap-6 items-start lg:items-center justify-between">
+          <div class="max-w-3xl">
+            <span class="inline-block px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-extrabold uppercase tracking-wider mb-2">Capsule d'apprentissage</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">Le système solaire, c'est quoi ?</h2>
+            <p class="text-slate-200 text-base sm:text-lg leading-relaxed">
+              Notre <strong class="text-amber-300">système solaire</strong> est situé dans une immense galaxie appelée la <strong class="text-sky-300">Voie lactée</strong>.
+              Il est composé d'une étoile centrale — le <strong class="text-amber-300">Soleil</strong> — et de tous les <strong class="text-purple-300">corps célestes</strong> qui tournent en <strong class="text-emerald-300">orbite</strong> autour de lui.
+            </p>
+          </div>
+          <button onclick="switchTab('quiz')" class="btn-game btn-game-gold px-5 py-3 rounded-2xl font-bold text-base shrink-0">
+            Tester mes connaissances →
+          </button>
+        </div>
+
+        <!-- 4 définitions fondamentales -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mt-6">
+          <div class="rounded-2xl bg-slate-900/75 border border-sky-400/25 p-4">
+            <div class="text-2xl mb-1">🌌</div>
+            <h3 class="font-bold text-sky-300 text-lg">Système solaire</h3>
+            <p class="text-sm text-slate-300 mt-1">Système composé du <strong>Soleil</strong> et de tous les corps célestes en orbite autour de lui.</p>
+          </div>
+          <div class="rounded-2xl bg-slate-900/75 border border-purple-400/25 p-4">
+            <div class="text-2xl mb-1">☄️</div>
+            <h3 class="font-bold text-purple-300 text-lg">Corps céleste</h3>
+            <p class="text-sm text-slate-300 mt-1">Objet physique qui se trouve dans l'espace : étoile, planète, satellite naturel, météorite, astéroïde…</p>
+          </div>
+          <div class="rounded-2xl bg-slate-900/75 border border-emerald-400/25 p-4">
+            <div class="text-2xl mb-1">🔄</div>
+            <h3 class="font-bold text-emerald-300 text-lg">Être en orbite</h3>
+            <p class="text-sm text-slate-300 mt-1">Suivre une trajectoire tout autour d'un corps céleste plus gros grâce à l'action de la <strong>gravité</strong>.</p>
+          </div>
+          <div class="rounded-2xl bg-slate-900/75 border border-amber-400/25 p-4">
+            <div class="text-2xl mb-1">📅</div>
+            <h3 class="font-bold text-amber-300 text-lg">Révolution</h3>
+            <p class="text-sm text-slate-300 mt-1">Tour complet accompli par un corps céleste autour du Soleil (ex. : 1 an pour la Terre).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           EXPLORATEUR INTERACTIF DU SYSTÈME SOLAIRE (ALIGNÉ + ORBITE AU CENTRE)
+           ====================================================================== -->
+      <div class="space-card rounded-3xl p-5 sm:p-7">
+        <div class="mb-4">
+          <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+            <span>🪐</span> Les planètes alignées de notre système solaire
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base mt-1">
+            Clique sur le <strong>Soleil</strong> ou sur n'importe quelle <strong>planète</strong> pour ouvrir une petite fenêtre avec <strong>4 super informations</strong> !
+          </p>
+        </div>
+
+        <!-- ====================================================================
+             VUE A : PLANÈTES ALIGNÉES (STRICTEMENT FIXES, SANS MOUVEMENT)
+             ==================================================================== -->
+        <div id="view-aligned">
+          <div class="rounded-2xl bg-slate-950/85 border border-sky-500/25 p-3 sm:p-4 overflow-x-auto">
+            <svg viewBox="0 0 980 230" class="w-full min-w-[700px] h-auto select-none" role="img" aria-label="Schéma fixe des planètes alignées dans l'ordre à partir du Soleil">
+              <defs>
+                <radialGradient id="gradSun" cx="35%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#FFFBEB" />
+                  <stop offset="45%" stop-color="#FDE047" />
+                  <stop offset="85%" stop-color="#F97316" />
+                  <stop offset="100%" stop-color="#EA580C" />
+                </radialGradient>
+                <radialGradient id="gradMercury" cx="35%" cy="35%" r="70%">
+                  <stop offset="0%" stop-color="#D6D3D1" />
+                  <stop offset="100%" stop-color="#57534E" />
+                </radialGradient>
+                <radialGradient id="gradVenus" cx="35%" cy="35%" r="70%">
+                  <stop offset="0%" stop-color="#FEF08A" />
+                  <stop offset="100%" stop-color="#CA8A04" />
+                </radialGradient>
+                <radialGradient id="gradEarth" cx="35%" cy="35%" r="70%">
+                  <stop offset="0%" stop-color="#38BDF8" />
+                  <stop offset="100%" stop-color="#1D4ED8" />
+                </radialGradient>
+                <radialGradient id="gradMars" cx="35%" cy="35%" r="70%">
+                  <stop offset="0%" stop-color="#F87171" />
+                  <stop offset="100%" stop-color="#B91C1C" />
+                </radialGradient>
+                <linearGradient id="gradJupiter" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#D97706" />
+                  <stop offset="25%" stop-color="#FDE68A" />
+                  <stop offset="50%" stop-color="#C2410C" />
+                  <stop offset="75%" stop-color="#FED7AA" />
+                  <stop offset="100%" stop-color="#9A3412" />
+                </linearGradient>
+                <linearGradient id="gradSaturn" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#FDE68A" />
+                  <stop offset="55%" stop-color="#D97706" />
+                  <stop offset="100%" stop-color="#B45309" />
+                </linearGradient>
+                <radialGradient id="gradUranus" cx="35%" cy="35%" r="70%">
+                  <stop offset="0%" stop-color="#A5F3FC" />
+                  <stop offset="100%" stop-color="#0891B2" />
+                </radialGradient>
+                <radialGradient id="gradNeptune" cx="35%" cy="35%" r="70%">
+                  <stop offset="0%" stop-color="#60A5FA" />
+                  <stop offset="100%" stop-color="#1E3A8A" />
+                </radialGradient>
+              </defs>
+
+              <!-- Ligne d'axe orbitale & séparation Telluriques / Joviennes -->
+              <line x1="95" y1="115" x2="940" y2="115" stroke="rgba(148,163,184,0.22)" stroke-width="2" stroke-dasharray="6 6" />
+              <line x1="435" y1="18" x2="435" y2="212" stroke="rgba(168,85,247,0.45)" stroke-width="2" stroke-dasharray="5 5" />
+
+              <!-- Étiquettes de catégories -->
+              <rect x="135" y="10" width="280" height="24" rx="12" fill="rgba(249,115,22,0.18)" stroke="rgba(251,146,60,0.45)" />
+              <text x="275" y="26" text-anchor="middle" fill="#FDBA74" font-size="12" font-weight="800">PLANÈTES TELLURIQUES (ROCHEUSES)</text>
+
+              <rect x="460" y="10" width="470" height="24" rx="12" fill="rgba(56,189,248,0.18)" stroke="rgba(56,189,248,0.45)" />
+              <text x="695" y="26" text-anchor="middle" fill="#7DD3FC" font-size="12" font-weight="800">PLANÈTES JOVIENNES (GÉANTES GAZEUSES)</text>
+
+              <!-- Cercle indicateur de sélection (fixe sur l'astre sélectionné) -->
+              <circle id="aligned-selection-halo" cx="308" cy="115" r="30" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="5 4" opacity="0" />
+
+              <!-- Soleil -->
+              <g id="node-soleil" class="planet-node sun-glow" onclick="selectPlanet('soleil')">
+                <circle cx="55" cy="115" r="46" fill="url(#gradSun)" />
+                <text x="55" y="190" text-anchor="middle" fill="#FDE047" font-size="13" font-weight="800">SOLEIL</text>
+                <text x="55" y="206" text-anchor="middle" fill="#94A3B8" font-size="10">Étoile</text>
+              </g>
+
+              <!-- 1. Mercure -->
+              <g id="node-mercure" class="planet-node" onclick="selectPlanet('mercure')">
+                <circle cx="155" cy="115" r="24" fill="transparent" />
+                <circle cx="155" cy="115" r="14" fill="url(#gradMercury)" />
+                <circle cx="150" cy="111" r="2.5" fill="#44403C" opacity="0.6" />
+                <circle cx="160" cy="119" r="3" fill="#44403C" opacity="0.5" />
+                <text x="155" y="175" text-anchor="middle" fill="#E2E8F0" font-size="13" font-weight="800">1. Mercure</text>
+                <text x="155" y="192" text-anchor="middle" fill="#FBBF24" font-size="11" font-weight="700">Mon</text>
+              </g>
+
+              <!-- 2. Vénus -->
+              <g id="node-venus" class="planet-node" onclick="selectPlanet('venus')">
+                <circle cx="228" cy="115" r="26" fill="transparent" />
+                <circle cx="228" cy="115" r="20" fill="url(#gradVenus)" />
+                <text x="228" y="175" text-anchor="middle" fill="#E2E8F0" font-size="13" font-weight="800">2. Vénus</text>
+                <text x="228" y="192" text-anchor="middle" fill="#FBBF24" font-size="11" font-weight="700">vieux</text>
+              </g>
+
+              <!-- 3. Terre -->
+              <g id="node-terre" class="planet-node" onclick="selectPlanet('terre')">
+                <circle cx="308" cy="115" r="28" fill="transparent" />
+                <circle cx="308" cy="115" r="22" fill="url(#gradEarth)" />
+                <!-- Continents verts -->
+                <path d="M297 104c5-2 10 1 12 6-3 3-8 2-11 6-3-3-4-8-1-12z" fill="#22C55E" opacity="0.9" />
+                <path d="M312 117c4-1 9 2 10 7-4 4-9 3-11 0-1-3 0-6 1-7z" fill="#22C55E" opacity="0.9" />
+                <text x="308" y="175" text-anchor="middle" fill="#7DD3FC" font-size="13" font-weight="800">3. Terre</text>
+                <text x="308" y="192" text-anchor="middle" fill="#FBBF24" font-size="11" font-weight="700">tu</text>
+              </g>
+
+              <!-- 4. Mars -->
+              <g id="node-mars" class="planet-node" onclick="selectPlanet('mars')">
+                <circle cx="386" cy="115" r="24" fill="transparent" />
+                <circle cx="386" cy="115" r="17" fill="url(#gradMars)" />
+                <circle cx="381" cy="110" r="3.5" fill="#7F1D1D" opacity="0.45" />
+                <text x="386" y="175" text-anchor="middle" fill="#FCA5A5" font-size="13" font-weight="800">4. Mars</text>
+                <text x="386" y="192" text-anchor="middle" fill="#FBBF24" font-size="11" font-weight="700">m'as</text>
+              </g>
+
+              <!-- 5. Jupiter -->
+              <g id="node-jupiter" class="planet-node" onclick="selectPlanet('jupiter')">
+                <circle cx="510" cy="115" r="39" fill="url(#gradJupiter)" />
+                <!-- Grande Tache Rouge -->
+                <ellipse cx="523" cy="126" rx="9" ry="5.5" fill="#DC2626" opacity="0.85" />
+                <text x="510" y="175" text-anchor="middle" fill="#E2E8F0" font-size="13" font-weight="800">5. Jupiter</text>
+                <text x="510" y="192" text-anchor="middle" fill="#FBBF24" font-size="11" font-weight="700">jeté</text>
+              </g>
+
+              <!-- 6. Saturne -->
+              <g id="node-saturne" class="planet-node" onclick="selectPlanet('saturne')">
+                <ellipse cx="648" cy="115" rx="54" ry="14" transform="rotate(-14 648 115)" fill="none" stroke="#FDE68A" stroke-width="6" opacity="0.78" />
+                <circle cx="648" cy="115" r="31" fill="url(#gradSaturn)" />
+                <path d="M597 128 A54 14 -14 0 0 699 102" fill="none" stroke="#FEF08A" stroke-width="4" opacity="0.9" />
+                <text x="648" y="175" text-anchor="middle" fill="#E2E8F0" font-size="13" font-weight="800">6. Saturne</text>
+                <text x="648" y="192" text-anchor="middle" fill="#FBBF24" font-size="11" font-weight="700">sur</text>
+              </g>
+
+              <!-- 7. Uranus -->
+              <g id="node-uranus" class="planet-node" onclick="selectPlanet('uranus')">
+                <ellipse cx="775" cy="115" rx="8" ry="34" transform="rotate(15 775 115)" fill="none" stroke="#BAE6FD" stroke-width="2.5" opacity="0.65" />
+                <circle cx="775" cy="115" r="24" fill="url(#gradUranus)" />
+                <text x="775" y="175" text-anchor="middle" fill="#E2E8F0" font-size="13" font-weight="800">7. Uranus</text>
+                <text x="775" y="192" text-anchor="middle" fill="#FBBF24" font-size="11" font-weight="700">une</text>
+              </g>
+
+              <!-- 8. Neptune -->
+              <g id="node-neptune" class="planet-node" onclick="selectPlanet('neptune')">
+                <circle cx="888" cy="115" r="23" fill="url(#gradNeptune)" />
+                <ellipse cx="882" cy="119" rx="6" ry="3" fill="#172554" opacity="0.6" />
+                <text x="888" y="175" text-anchor="middle" fill="#E2E8F0" font-size="13" font-weight="800">8. Neptune</text>
+                <text x="888" y="192" text-anchor="middle" fill="#FBBF24" font-size="11" font-weight="700">navette</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- BOUTON PRINCIPAL DIRECTEMENT SOUS LE SYSTÈME SOLAIRE ALIGNÉ -->
+        <div class="mt-5 flex flex-col items-center gap-2 text-center">
+          <button id="btn-toggle-solar-orbit" type="button" onclick="toggleSolarSystemView()" class="btn-game btn-game-gold px-6 sm:px-8 py-3.5 rounded-2xl text-base sm:text-lg font-bold inline-flex items-center gap-2.5">
+            <span class="text-xl">☀️</span>
+            <span id="btn-toggle-solar-label">Système solaire interactif (Soleil au centre — Voir les orbites)</span>
+          </button>
+          <p class="text-xs sm:text-sm text-sky-200/85">
+            👆 Appuie sur ce bouton pour observer comment les planètes <strong>tournent en orbite</strong> autour du Soleil !
+          </p>
+        </div>
+
+        <!-- ====================================================================
+             VUE B : SYSTÈME SOLAIRE INTERACTIF (SOLEIL AU CENTRE + ORBITES RÉELLES)
+             ==================================================================== -->
+        <div id="view-solar-system" class="hidden mt-6 rounded-3xl bg-slate-950/75 border-2 border-sky-400/40 p-4 sm:p-6 animate-pop">
+          <!-- En-tête pédagogique de la vue orbitale -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <span class="inline-block px-3 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-xs font-extrabold uppercase tracking-wider mb-1">Simulation interactive</span>
+              <h3 class="text-xl sm:text-2xl font-bold text-white">☀️ Le système solaire en orbite</h3>
+              <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                Le <strong>Soleil est au centre</strong> et chaque planète suit sa trajectoire autour de lui grâce à la gravité : c'est ce qu'on appelle <strong class="text-emerald-300">tourner en orbite</strong> ! Clique sur une planète pour ouvrir ses infos.
+              </p>
+            </div>
+            <button type="button" onclick="toggleSolarSystemView()" class="btn-game btn-game-slate px-4 py-2 rounded-xl text-xs sm:text-sm font-bold self-start sm:self-center shrink-0">
+              ✖ Fermer la vue orbitale
+            </button>
+          </div>
+
+          <!-- Barre de contrôle de la simulation orbitale -->
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-900/90 border border-sky-400/25 px-4 py-3 mb-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="orbit-play-btn" type="button" onclick="toggleOrbitPlay()" class="btn-game btn-game-cyan px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                <span>⏸️</span><span>Pause</span>
+              </button>
+              <div class="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-700">
+                <button id="speed-slow" type="button" onclick="setOrbitSpeed(0.45)" class="orbit-speed-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white">🐢 Lent</button>
+                <button id="speed-normal" type="button" onclick="setOrbitSpeed(1)" class="orbit-speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/30 text-sky-200 border border-sky-400/50">🚀 Normal</button>
+                <button id="speed-fast" type="button" onclick="setOrbitSpeed(2.2)" class="orbit-speed-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white">⚡ Rapide</button>
+              </div>
+              <button id="orbit-labels-btn" type="button" onclick="toggleOrbitLabels()" class="btn-game btn-game-slate px-3 py-2 rounded-xl text-xs font-bold">
+                🏷️ Noms : ON
+              </button>
+            </div>
+            <p class="text-xs text-sky-200/90 font-semibold">
+              🔄 Les planètes proches du Soleil tournent plus vite que les planètes éloignées !
+            </p>
+          </div>
+
+          <!-- Simulateur orbital SVG (Soleil au centre + 8 planètes en orbite + Lune) -->
+          <div class="rounded-2xl bg-[radial-gradient(circle_at_center,_#16214d_0%,_#070b1e_65%,_#040611_100%)] border border-sky-500/30 p-2 sm:p-4 flex justify-center">
+            <svg id="solar-orbit-svg" viewBox="0 0 680 680" class="w-full max-w-[600px] h-auto select-none" role="img" aria-label="Simulation interactive du système solaire avec le Soleil au centre et les planètes qui tournent en orbite">
+              <defs>
+                <radialGradient id="orbitSunGrad" cx="40%" cy="40%" r="60%">
+                  <stop offset="0%" stop-color="#FFFBEB" />
+                  <stop offset="45%" stop-color="#FDE047" />
+                  <stop offset="85%" stop-color="#F97316" />
+                  <stop offset="100%" stop-color="#EA580C" />
+                </radialGradient>
+                <radialGradient id="orbitSunHalo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="rgba(251, 191, 36, 0.55)" />
+                  <stop offset="60%" stop-color="rgba(249, 115, 22, 0.14)" />
+                  <stop offset="100%" stop-color="rgba(249, 115, 22, 0)" />
+                </radialGradient>
+              </defs>
+
+              <!-- Couche 1 : Orbites concentriques + ceinture d'astéroïdes (générées par JS) -->
+              <g id="orbit-paths-layer"></g>
+
+              <!-- Couche 2 : Soleil au centre (cliquable) -->
+              <g id="orbit-sun-node" class="orbit-planet-group" onclick="selectPlanet('soleil')">
+                <circle cx="340" cy="340" r="46" fill="url(#orbitSunHalo)" />
+                <circle class="orbit-planet-body" cx="340" cy="340" r="28" fill="url(#orbitSunGrad)" />
+                <text x="340" y="344" text-anchor="middle" fill="#7C2D12" font-size="10.5" font-weight="800" pointer-events="none">SOLEIL</text>
+              </g>
+
+              <!-- Couche 3 : Planètes mobiles en orbite (générées et animées par JS) -->
+              <g id="orbit-planets-layer"></g>
+            </svg>
+          </div>
+
+          <!-- Barre d'accès rapide aux planètes (pratique sur tablette/TNI quand elles tournent) -->
+          <div class="flex flex-wrap items-center justify-center gap-1.5 mt-3">
+            <button type="button" onclick="selectPlanet('soleil')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/35">☀️ Soleil</button>
+            <button type="button" onclick="selectPlanet('mercure')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800/90 border border-slate-600 text-slate-200 hover:border-sky-400">1. Mercure</button>
+            <button type="button" onclick="selectPlanet('venus')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800/90 border border-slate-600 text-slate-200 hover:border-sky-400">2. Vénus</button>
+            <button type="button" onclick="selectPlanet('terre')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800/90 border border-slate-600 text-sky-200 hover:border-sky-400">3. Terre</button>
+            <button type="button" onclick="selectPlanet('mars')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800/90 border border-slate-600 text-rose-200 hover:border-sky-400">4. Mars</button>
+            <button type="button" onclick="selectPlanet('jupiter')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800/90 border border-slate-600 text-orange-200 hover:border-sky-400">5. Jupiter</button>
+            <button type="button" onclick="selectPlanet('saturne')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800/90 border border-slate-600 text-amber-200 hover:border-sky-400">6. Saturne</button>
+            <button type="button" onclick="selectPlanet('uranus')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800/90 border border-slate-600 text-cyan-200 hover:border-sky-400">7. Uranus</button>
+            <button type="button" onclick="selectPlanet('neptune')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800/90 border border-slate-600 text-blue-200 hover:border-sky-400">8. Neptune</button>
+          </div>
+        </div>
+
+        <!-- Phrase mnémotechnique -->
+        <div class="mt-4 rounded-2xl bg-amber-500/10 border border-amber-400/35 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-amber-300">💡 Astuce pour retenir l'ordre des planètes</p>
+            <p class="text-base sm:text-lg text-white font-bold mt-1">
+              « <span class="text-amber-300">M</span>on <span class="text-amber-300">v</span>ieux, <span class="text-amber-300">t</span>u <span class="text-amber-300">m</span>'as <span class="text-amber-300">j</span>eté <span class="text-amber-300">s</span>ur <span class="text-amber-300">u</span>ne <span class="text-amber-300">n</span>avette. »
+            </p>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              <strong>M</strong>ercure • <strong>V</strong>énus • <strong>T</strong>erre • <strong>M</strong>ars • <strong>J</strong>upiter • <strong>S</strong>aturne • <strong>U</strong>ranus • <strong>N</strong>eptune — <em class="text-purple-300">(Pluton n'est plus une planète, mais une planète naine !)</em>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           SECTION 2 : QU'EST-CE QU'UNE ÉTOILE ? (LE SOLEIL) & VIE SUR TERRE
+           ====================================================================== -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Carte Étoile / Soleil -->
+        <div class="space-card rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="text-3xl">☀️</span>
+            <h2 class="text-2xl font-bold text-amber-300">Qu'est-ce qu'une étoile ?</h2>
+          </div>
+          <div class="rounded-2xl bg-amber-500/10 border border-amber-400/30 p-3.5 mb-4">
+            <p class="text-sm sm:text-base text-slate-100">
+              <strong>Définition :</strong> Une étoile est un corps céleste composé de <strong class="text-amber-300">plasma</strong> (gaz + particules appelées électrons) qui produit sa propre <strong class="text-amber-300">chaleur</strong> et sa propre <strong class="text-amber-300">lumière</strong>.
+            </p>
+          </div>
+          <ul class="space-y-2.5 text-sm sm:text-base text-slate-200">
+            <li class="flex gap-2.5"><span class="text-amber-400 font-bold">✦</span><span>Le <strong>Soleil est une étoile</strong> (et NON une simple boule de feu !).</span></li>
+            <li class="flex gap-2.5"><span class="text-amber-400 font-bold">✦</span><span>Dans le Soleil, des particules d'<strong>hydrogène</strong> fusionnent pour former de l'<strong>hélium</strong> : cette fusion libère énormément d'énergie (rayonnement).</span></li>
+            <li class="flex gap-2.5"><span class="text-amber-400 font-bold">✦</span><span><strong>Vraie couleur :</strong> on le dessine souvent jaune ou rouge, mais en réalité, le Soleil est <strong>blanc</strong> !</span></li>
+            <li class="flex gap-2.5"><span class="text-amber-400 font-bold">✦</span><span><strong>Taille géante :</strong> son diamètre est environ <strong>109 fois plus grand</strong> que celui de la Terre. Il tourne sur lui-même et autour du centre de notre galaxie.</span></li>
+          </ul>
+        </div>
+
+        <!-- Carte Pourquoi la vie existe sur Terre ? -->
+        <div class="space-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="text-3xl">🌍</span>
+              <h2 class="text-2xl font-bold text-emerald-300">Pourquoi la vie existe-t-elle sur Terre ?</h2>
+            </div>
+            <p class="text-sm sm:text-base text-slate-200 mb-4">
+              La Terre est la seule planète connue qui abrite la vie. Plusieurs conditions essentielles travaillent ensemble :
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-2xl bg-slate-900/75 border border-amber-400/30 p-3.5">
+                <div class="font-bold text-amber-300 text-base">☀️ Rayonnement du Soleil</div>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">Il fournit la chaleur et la lumière indispensables aux plantes et aux êtres vivants.</p>
+              </div>
+              <div class="rounded-2xl bg-slate-900/75 border border-sky-400/30 p-3.5">
+                <div class="font-bold text-sky-300 text-base">💧 Eau liquide (~70 %)</div>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">Environ <strong>70 %</strong> (près des ¾) de la surface de la Terre est recouverte d'eau !</p>
+              </div>
+              <div class="rounded-2xl bg-slate-900/75 border border-emerald-400/30 p-3.5">
+                <div class="font-bold text-emerald-300 text-base">🫧 Oxygène</div>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">Notre atmosphère contient l'<strong>oxygène</strong> nécessaire à la respiration.</p>
+              </div>
+              <div class="rounded-2xl bg-slate-900/75 border border-purple-400/30 p-3.5">
+                <div class="font-bold text-purple-300 text-base">🌡️ Bonne température</div>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">Ni trop chaude ni trop froide grâce à notre distance idéale par rapport au Soleil.</p>
+              </div>
+            </div>
+          </div>
+          <!-- Petit graphique SVG de la proportion d'eau sur Terre -->
+          <div class="mt-4 rounded-2xl bg-slate-950/70 border border-sky-400/20 p-3 flex items-center gap-4">
+            <svg viewBox="0 0 100 100" class="w-16 h-16 shrink-0" aria-label="Diagramme circulaire : 70 pour cent d'eau et 30 pour cent de continents">
+              <circle cx="50" cy="50" r="40" fill="#22C55E" />
+              <!-- Secteur 70% eau (252 degrés) -->
+              <circle cx="50" cy="50" r="20" fill="none" stroke="#0284C7" stroke-width="40" stroke-dasharray="88 126" transform="rotate(-90 50 50)" />
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#E0F2FE" stroke-width="2" opacity="0.4" />
+            </svg>
+            <div class="text-xs sm:text-sm text-slate-200">
+              <p class="font-bold text-sky-300">Répartition de la surface de la Terre :</p>
+              <div class="flex flex-wrap gap-3 mt-1">
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-500 inline-block"></span> <strong>~70 % Eau</strong> (océans, mers, lacs)</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-green-500 inline-block"></span> <strong>~30 % Terres</strong> (continents)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           SECTION 3 : PLANÈTES TELLURIQUES VS PLANÈTES JOVIENNES
+           ====================================================================== -->
+      <div class="space-card rounded-3xl p-5 sm:p-7">
+        <div class="flex items-center gap-2.5 mb-2">
+          <span class="text-3xl">🪐</span>
+          <h2 class="text-2xl font-bold text-white">Qu'est-ce qu'une planète ? (Telluriques vs Joviennes)</h2>
+        </div>
+        <p class="text-slate-200 text-sm sm:text-base mb-4">
+          Une <strong class="text-sky-300">planète</strong> est un corps céleste de forme sphérique en orbite autour d'une étoile. Elle <strong>ne produit pas de lumière</strong> et possède une <strong>orbite dégagée</strong> (aucun autre astre de taille comparable sur son chemin, sauf ses satellites naturels).
+        </p>
+
+        <!-- Tableau comparatif officiel (Source : Agence spatiale canadienne, 2020) -->
+        <div class="overflow-x-auto rounded-2xl border border-sky-400/25">
+          <table class="w-full text-left border-collapse min-w-[560px]">
+            <thead>
+              <tr class="bg-slate-900/95">
+                <th class="p-3.5 text-xs uppercase tracking-wider text-slate-400 font-extrabold border-b border-slate-700">Caractéristique</th>
+                <th class="p-3.5 text-base font-game text-orange-300 border-b border-slate-700">🪨 Planètes telluriques (rocheuses)<br /><span class="text-xs font-sans font-normal text-slate-300">Mercure, Vénus, Terre, Mars</span></th>
+                <th class="p-3.5 text-base font-game text-sky-300 border-b border-slate-700">💨 Planètes joviennes (gazeuses)<br /><span class="text-xs font-sans font-normal text-slate-300">Jupiter, Saturne, Uranus, Neptune</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 bg-slate-950/60 text-sm sm:text-base">
+              <tr>
+                <td class="p-3.5 font-bold text-slate-300">Surface</td>
+                <td class="p-3.5 text-slate-100">Surtout composée de <strong>roche</strong></td>
+                <td class="p-3.5 text-slate-100">Surtout composée de <strong>gaz</strong></td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-bold text-slate-300">Taille</td>
+                <td class="p-3.5 text-slate-100">Plus petite</td>
+                <td class="p-3.5 text-slate-100">Plus grande (géantes gazeuses)</td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-bold text-slate-300">Distance du Soleil</td>
+                <td class="p-3.5 text-slate-100">Plus proches du Soleil</td>
+                <td class="p-3.5 text-slate-100">Plus éloignées du Soleil</td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-bold text-slate-300">Température</td>
+                <td class="p-3.5 text-orange-200 font-semibold">Plus chaudes (environ -175 °C à 430 °C+)</td>
+                <td class="p-3.5 text-sky-200 font-semibold">Plus froides (environ -220 °C à -110 °C)</td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-bold text-slate-300">Révolution*</td>
+                <td class="p-3.5 text-slate-100">Plus courte (de <strong>88 jours à 2 ans</strong>)</td>
+                <td class="p-3.5 text-slate-100">Plus longue (de <strong>12 à 165 ans</strong>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-slate-400 mt-2.5">
+          *Révolution : nombre de jours ou d'années terrestres nécessaires pour faire un tour complet autour du Soleil. (Source des données : Agence spatiale canadienne, 2020.)
+        </p>
+      </div>
+
+      <!-- ======================================================================
+           SECTION 4 : SATELLITES NATURELS VS SATELLITES ARTIFICIELS + ORBITE
+           ====================================================================== -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Satellites naturels -->
+        <div class="space-card rounded-3xl p-5 sm:p-6 border-emerald-400/30">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-2xl font-bold text-emerald-300 flex items-center gap-2"><span>🌙</span> Satellite naturel</h2>
+            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300">Créé par la nature</span>
+          </div>
+          <p class="text-sm sm:text-base text-slate-200 mb-3">
+            Un <strong>satellite naturel</strong> est un corps céleste d'origine <strong>naturelle</strong> en orbite autour d'un corps céleste plus massif que lui (comme une planète).
+          </p>
+          <ul class="space-y-2 text-sm text-slate-300">
+            <li>• <strong>La Lune</strong> est le satellite naturel de la Terre.</li>
+            <li>• Mars, Jupiter, Saturne, Uranus et Neptune possèdent plusieurs satellites naturels (ex. : Titan, Europe, Phobos).</li>
+            <li>• Ceux des planètes telluriques sont faits surtout de <strong>roche</strong> ; ceux des planètes joviennes d'un mélange de <strong>roche et de glace</strong>.</li>
+            <li class="text-amber-200/90">• <em>Attention :</em> même si une planète tourne autour du Soleil, on ne l'appelle pas un satellite naturel !</li>
+          </ul>
+        </div>
+
+        <!-- Satellites artificiels -->
+        <div class="space-card rounded-3xl p-5 sm:p-6 border-sky-400/30">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-2xl font-bold text-sky-300 flex items-center gap-2"><span>🛰️</span> Satellite artificiel</h2>
+            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-sky-500/20 text-sky-300">Fabriqué par l'humain</span>
+          </div>
+          <p class="text-sm sm:text-base text-slate-200 mb-3">
+            Un <strong>satellite artificiel</strong> est un objet fabriqué par l'<strong>être humain</strong> et envoyé dans l'espace pour tourner en orbite autour de la Terre (ou d'un autre astre).
+          </p>
+          <ul class="space-y-2 text-sm text-slate-300">
+            <li>• <strong>Station spatiale internationale (ISS)</strong> : laboratoire spatial habité où l'on mène des expériences scientifiques.</li>
+            <li>• <strong>Satellites de communication et météo</strong> : équipés de panneaux solaires et d'antennes pour la télévision, le GPS et les prévisions météo.</li>
+            <li>• <strong>Télescopes spatiaux</strong> (comme Hubble ou James-Webb) pour observer l'univers.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bouton incitatif vers le Quiz -->
+      <div class="text-center pt-2">
+        <button onclick="switchTab('quiz')" class="btn-game btn-game-cyan px-8 py-4 rounded-2xl text-lg sm:text-xl font-bold inline-flex items-center gap-3">
+          <span>🚀</span>
+          <span>Prêt pour le décollage ? Lancer le Quiz (20 questions) !</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         ONGLET 2 : QUIZ INTERGALACTIQUE (20 QUESTIONS QCM & VRAI/FAUX)
+         ======================================================================== -->
+    <section id="panel-quiz" role="tabpanel" aria-labelledby="tab-btn-quiz" class="hidden animate-pop">
+      <!-- Tableau de bord du jeu (HUD) -->
+      <div class="space-card rounded-3xl p-4 sm:p-5 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="px-3.5 py-1.5 rounded-2xl bg-sky-500/20 border border-sky-400/40 font-game text-sky-200 text-sm sm:text-base">
+              Question <span id="quiz-q-num" class="text-white font-bold">1</span> / 20
+            </span>
+            <span id="quiz-type-badge" class="px-3 py-1.5 rounded-2xl bg-purple-500/20 border border-purple-400/40 text-purple-200 text-xs sm:text-sm font-extrabold uppercase">
+              QCM
+            </span>
+          </div>
+
+          <!-- Score, Série & Recommencer -->
+          <div class="flex items-center gap-2.5 sm:gap-3">
+            <div class="px-3.5 py-1.5 rounded-2xl bg-slate-900/80 border border-amber-400/35 flex items-center gap-1.5">
+              <span>⭐</span>
+              <span class="text-xs text-slate-300 font-bold hidden sm:inline">Score :</span>
+              <span id="quiz-score" class="font-game text-amber-300 font-bold text-base sm:text-lg">0</span>
+            </div>
+            <div class="px-3.5 py-1.5 rounded-2xl bg-slate-900/80 border border-orange-400/35 flex items-center gap-1.5" title="Série de bonnes réponses consécutives">
+              <span>🔥</span>
+              <span id="quiz-streak" class="font-game text-orange-300 font-bold text-base sm:text-lg">0</span>
+            </div>
+            <button type="button" onclick="restartQuiz()" class="btn-game btn-game-slate px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-1.5" title="Recommencer le quiz depuis le début">
+              <span>🔄</span>
+              <span class="hidden sm:inline">Recommencer</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Barre de progression spatiale avec fusée -->
+        <div class="relative pt-2 pb-1">
+          <div class="w-full h-4 rounded-full bg-slate-900/90 border border-slate-700 overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-purple-500 to-amber-400 transition-all duration-500 ease-out" style="width: 5%;"></div>
+          </div>
+          <div id="quiz-rocket-marker" class="absolute -top-0.5 text-xl transition-all duration-500 ease-out select-none pointer-events-none" style="left: calc(5% - 12px);">🚀</div>
+        </div>
+      </div>
+
+      <!-- Zone active de la question -->
+      <div id="quiz-active-card" class="space-card rounded-3xl p-5 sm:p-8">
+        <!-- Support visuel SVG optionnel pour la question -->
+        <div id="quiz-visual-slot" class="mb-5 hidden flex justify-center"></div>
+
+        <!-- Énoncé de la question -->
+        <h2 id="quiz-question-text" class="text-xl sm:text-2xl md:text-3xl font-bold text-white leading-snug mb-5">
+          Chargement de la mission…
+        </h2>
+
+        <!-- Bouton Indice + Boîte d'indice -->
+        <div class="mb-5">
+          <button id="quiz-hint-btn" type="button" onclick="showHint()" class="btn-game btn-game-purple px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-2">
+            <span>💡</span>
+            <span>Besoin d'un indice ?</span>
+          </button>
+          <div id="quiz-hint-box" class="hidden mt-3 rounded-2xl bg-purple-950/75 border border-purple-400/40 p-3.5 text-sm sm:text-base text-purple-100 animate-pop">
+            <!-- Texte de l'indice -->
+          </div>
+        </div>
+
+        <!-- Grille des choix de réponses -->
+        <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Boutons générés par JS -->
+        </div>
+
+        <!-- Rétroaction immédiate -->
+        <div id="quiz-feedback-box" class="hidden mt-6 rounded-2xl p-4 sm:p-5 border-2 animate-pop">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <div id="quiz-feedback-icon" class="text-3xl shrink-0">🎉</div>
+              <div>
+                <h3 id="quiz-feedback-title" class="font-game text-xl font-bold">Bravo !</h3>
+                <p id="quiz-feedback-desc" class="text-sm sm:text-base text-slate-100 mt-1 leading-relaxed"></p>
+              </div>
+            </div>
+            <button id="quiz-next-btn" type="button" onclick="nextQuestion()" class="btn-game btn-game-cyan px-6 py-3.5 rounded-2xl font-bold text-base shrink-0">
+              Question suivante →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Écran de fin de mission (Résultats + Révision) -->
+      <div id="quiz-result-card" class="hidden space-card rounded-3xl p-6 sm:p-10 text-center animate-pop">
+        <div id="result-badge-emoji" class="text-6xl sm:text-7xl mb-3 animate-float">🏆</div>
+        <span class="inline-block px-4 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-2">Mission accomplie !</span>
+        <h2 id="result-rank-title" class="text-3xl sm:text-4xl font-bold text-white mb-2">Commandant Galactique</h2>
+        <p id="result-message" class="text-slate-200 text-base sm:text-lg max-w-xl mx-auto mb-6"></p>
+
+        <!-- Statistiques finales -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto mb-7">
+          <div class="rounded-2xl bg-slate-900/80 border border-amber-400/35 p-4">
+            <div class="text-xs uppercase font-bold text-slate-400">Score final</div>
+            <div id="result-score-big" class="font-game text-3xl font-bold text-amber-300 mt-1">0 / 20</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/80 border border-sky-400/35 p-4">
+            <div class="text-xs uppercase font-bold text-slate-400">Pourcentage</div>
+            <div id="result-percent" class="font-game text-3xl font-bold text-sky-300 mt-1">0 %</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/80 border border-orange-400/35 p-4">
+            <div class="text-xs uppercase font-bold text-slate-400">Meilleure série</div>
+            <div id="result-best-streak" class="font-game text-3xl font-bold text-orange-300 mt-1">0 🔥</div>
+          </div>
+        </div>
+
+        <!-- Boutons d'action -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-7">
+          <button type="button" onclick="restartQuiz()" class="btn-game btn-game-green px-6 py-3.5 rounded-2xl text-base sm:text-lg font-bold">
+            🔄 Recommencer la mission
+          </button>
+          <button type="button" onclick="switchTab('cours')" class="btn-game btn-game-purple px-6 py-3.5 rounded-2xl text-base sm:text-lg font-bold">
+            🔭 Revoir l'enseignement
+          </button>
+          <button type="button" onclick="switchTab('corrige')" class="btn-game btn-game-cyan px-6 py-3.5 rounded-2xl text-base sm:text-lg font-bold">
+            ✅ Voir le corrigé
+          </button>
+        </div>
+
+        <!-- Bilan détaillé des 20 questions -->
+        <div class="text-left max-w-3xl mx-auto rounded-2xl bg-slate-950/75 border border-slate-700/80 p-4 sm:p-5">
+          <h3 class="font-game text-lg font-bold text-sky-300 mb-3">📋 Récapitulatif de tes 20 réponses</h3>
+          <div id="result-review-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         ONGLET 3 : CORRIGÉ COMPLET DU QUESTIONNAIRE (QUESTIONS 1 À 16)
+         ======================================================================== -->
+    <section id="panel-corrige" role="tabpanel" aria-labelledby="tab-btn-corrige" class="hidden space-y-5 animate-pop">
+      <!-- Barre d'outils Enseignant / TNI -->
+      <div class="space-card rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
+        <div>
+          <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+            <span>✅</span> Corrigé du questionnaire : Le système solaire
+          </h2>
+          <p class="text-slate-300 text-sm mt-0.5">
+            Mode TNI interactif : masque ou révèle chaque réponse une à une devant la classe, ou affiche tout d'un seul clic.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="setAllAnswersVisible(true)" class="btn-game btn-game-green px-4 py-2.5 rounded-xl text-sm font-bold">
+            👁️ Tout afficher
+          </button>
+          <button type="button" onclick="setAllAnswersVisible(false)" class="btn-game btn-game-purple px-4 py-2.5 rounded-xl text-sm font-bold">
+            🙈 Tout masquer (TNI)
+          </button>
+          <button type="button" onclick="window.print()" class="btn-game btn-game-slate px-4 py-2.5 rounded-xl text-sm font-bold">
+            🖨️ Imprimer
+          </button>
+        </div>
+      </div>
+
+      <!-- Conteneur des 16 questions corrigées -->
+      <div id="corrige-list" class="space-y-4">
+
+        <!-- QUESTION 1 -->
+        <article class="space-card rounded-3xl p-5 corrige-item" data-q="1">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-game text-lg sm:text-xl font-bold text-sky-300">
+              1. Replace les mots dans le bon ordre pour former une phrase qui permet de retenir les planètes de notre système solaire.
+            </h3>
+            <button type="button" onclick="toggleSingleAnswer(this)" class="toggle-ans-btn btn-game btn-game-slate px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 no-print">Masquer</button>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mb-3">Mots donnés : <em>vieux – tu – Mon – m’as – une – navette – jeté – sur</em></p>
+          <div class="answer-content transition-all duration-300">
+            <div class="flex flex-wrap gap-2 items-center bg-emerald-950/50 border border-emerald-400/40 rounded-2xl p-4">
+              <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-emerald-400/50 font-bold text-white"><span class="text-amber-300">M</span>on</span>
+              <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-emerald-400/50 font-bold text-white"><span class="text-amber-300">v</span>ieux,</span>
+              <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-emerald-400/50 font-bold text-white"><span class="text-amber-300">t</span>u</span>
+              <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-emerald-400/50 font-bold text-white"><span class="text-amber-300">m</span>'as</span>
+              <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-emerald-400/50 font-bold text-white"><span class="text-amber-300">j</span>eté</span>
+              <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-emerald-400/50 font-bold text-white"><span class="text-amber-300">s</span>ur</span>
+              <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-emerald-400/50 font-bold text-white"><span class="text-amber-300">u</span>ne</span>
+              <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-emerald-400/50 font-bold text-white"><span class="text-amber-300">n</span>avette.</span>
+            </div>
+            <p class="text-xs sm:text-sm text-emerald-300 mt-2">
+              ✔ <strong>Correspondance :</strong> <strong>M</strong>ercure, <strong>V</strong>énus, <strong>T</strong>erre, <strong>M</strong>ars, <strong>J</strong>upiter, <strong>S</strong>aturne, <strong>U</strong>ranus, <strong>N</strong>eptune <em>(Pluton n'est plus une planète, mais une planète naine !)</em>.
+            </p>
+          </div>
+        </article>
+
+        <!-- QUESTION 2 -->
+        <article class="space-card rounded-3xl p-5 corrige-item" data-q="2">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-game text-lg sm:text-xl font-bold text-sky-300">
+              2. Observe le système solaire : a) Colore Mars et la Terre de la bonne couleur. b) Indique les noms des autres planètes.
+            </h3>
+            <button type="button" onclick="toggleSingleAnswer(this)" class="toggle-ans-btn btn-game btn-game-slate px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 no-print">Masquer</button>
+          </div>
+          <div class="answer-content transition-all duration-300">
+            <div class="rounded-2xl bg-slate-950/90 border border-emerald-400/35 p-3 overflow-x-auto">
+              <svg viewBox="0 0 960 220" class="w-full min-w-[680px] h-auto" role="img" aria-label="Corrigé du schéma du système solaire avec la Terre en bleu et Mars en rouge">
+                <!-- Soleil -->
+                <circle cx="52" cy="110" r="42" fill="#FACC15" stroke="#F97316" stroke-width="4" />
+                <text x="52" y="114" text-anchor="middle" fill="#7C2D12" font-size="13" font-weight="800">Soleil</text>
+
+                <!-- 1. Mercure (étiquette haut) -->
+                <circle cx="150" cy="110" r="13" fill="#94A3B8" stroke="#E2E8F0" stroke-width="1.5" />
+                <line x1="150" y1="95" x2="150" y2="55" stroke="#34D399" stroke-width="1.5" stroke-dasharray="3 3" />
+                <text x="150" y="45" text-anchor="middle" fill="#34D399" font-size="14" font-weight="800">1. Mercure</text>
+
+                <!-- 2. Vénus (étiquette bas) -->
+                <circle cx="222" cy="110" r="18" fill="#EAB308" stroke="#FEF08A" stroke-width="1.5" />
+                <line x1="222" y1="130" x2="222" y2="168" stroke="#34D399" stroke-width="1.5" stroke-dasharray="3 3" />
+                <text x="222" y="186" text-anchor="middle" fill="#34D399" font-size="14" font-weight="800">2. Vénus</text>
+
+                <!-- 3. TERRE COLORÉE EN BLEU (étiquette haut) -->
+                <circle cx="305" cy="110" r="21" fill="#0284C7" stroke="#38BDF8" stroke-width="3" />
+                <path d="M294 101c4-2 9 1 11 5-3 3-7 2-10 5-2-2-3-7-1-10z" fill="#22C55E" />
+                <path d="M308 112c4-1 8 2 9 6-3 3-8 2-10 0-1-2 0-5 1-6z" fill="#22C55E" />
+                <line x1="305" y1="86" x2="305" y2="55" stroke="#38BDF8" stroke-width="2" />
+                <rect x="247" y="16" width="116" height="36" rx="10" fill="rgba(2,132,199,0.28)" stroke="#38BDF8" stroke-width="1.5" />
+                <text x="305" y="32" text-anchor="middle" fill="#7DD3FC" font-size="13" font-weight="800">3. TERRE</text>
+                <text x="305" y="46" text-anchor="middle" fill="#BAE6FD" font-size="10" font-weight="700">(Colorier en BLEU)</text>
+
+                <!-- 4. MARS COLORÉE EN ROUGE (étiquette bas) -->
+                <circle cx="390" cy="110" r="16" fill="#DC2626" stroke="#FCA5A5" stroke-width="3" />
+                <line x1="390" y1="129" x2="390" y2="158" stroke="#FB7185" stroke-width="2" />
+                <rect x="332" y="160" width="116" height="36" rx="10" fill="rgba(220,38,38,0.28)" stroke="#FB7185" stroke-width="1.5" />
+                <text x="390" y="176" text-anchor="middle" fill="#FCA5A5" font-size="13" font-weight="800">4. MARS</text>
+                <text x="390" y="190" text-anchor="middle" fill="#FECACA" font-size="10" font-weight="700">(Colorier en ROUGE)</text>
+
+                <!-- 5. Jupiter (étiquette haut) -->
+                <circle cx="508" cy="110" r="36" fill="#D97706" stroke="#FDE68A" stroke-width="1.5" />
+                <rect x="474" y="102" width="68" height="7" rx="3" fill="#FEF3C7" opacity="0.55" />
+                <ellipse cx="520" cy="120" rx="8" ry="4.5" fill="#B91C1C" />
+                <line x1="508" y1="72" x2="508" y2="55" stroke="#34D399" stroke-width="1.5" stroke-dasharray="3 3" />
+                <text x="508" y="45" text-anchor="middle" fill="#34D399" font-size="14" font-weight="800">5. Jupiter</text>
+
+                <!-- 6. Saturne (étiquette bas) -->
+                <ellipse cx="645" cy="110" rx="48" ry="12" transform="rotate(-14 645 110)" fill="none" stroke="#FDE68A" stroke-width="5" />
+                <circle cx="645" cy="110" r="28" fill="#CA8A04" stroke="#FEF08A" stroke-width="1.5" />
+                <line x1="645" y1="142" x2="645" y2="168" stroke="#34D399" stroke-width="1.5" stroke-dasharray="3 3" />
+                <text x="645" y="186" text-anchor="middle" fill="#34D399" font-size="14" font-weight="800">6. Saturne</text>
+
+                <!-- 7. Uranus (étiquette haut) -->
+                <circle cx="770" cy="110" r="22" fill="#22D3EE" stroke="#CFFAFE" stroke-width="1.5" />
+                <line x1="770" y1="86" x2="770" y2="55" stroke="#34D399" stroke-width="1.5" stroke-dasharray="3 3" />
+                <text x="770" y="45" text-anchor="middle" fill="#34D399" font-size="14" font-weight="800">7. Uranus</text>
+
+                <!-- 8. Neptune (étiquette bas) -->
+                <circle cx="882" cy="110" r="21" fill="#2563EB" stroke="#93C5FD" stroke-width="1.5" />
+                <line x1="882" y1="133" x2="882" y2="168" stroke="#34D399" stroke-width="1.5" stroke-dasharray="3 3" />
+                <text x="882" y="186" text-anchor="middle" fill="#34D399" font-size="14" font-weight="800">8. Neptune</text>
+              </svg>
+            </div>
+            <p class="text-xs sm:text-sm text-emerald-300 mt-2">
+              ✔ <strong>a)</strong> 3e planète = <strong>Terre</strong> (bleue / vert) • 4e planète = <strong>Mars</strong> (rouge). &nbsp;
+              <strong>b)</strong> Ordre complet : Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune.
+            </p>
+          </div>
+        </article>
+
+        <!-- QUESTION 3 & 4 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <article class="space-card rounded-3xl p-5 corrige-item" data-q="3">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <h3 class="font-game text-lg font-bold text-sky-300">3. Nomme la planète sur laquelle la température est la plus chaude.</h3>
+              <button type="button" onclick="toggleSingleAnswer(this)" class="toggle-ans-btn btn-game btn-game-slate px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 no-print">Masquer</button>
+            </div>
+            <div class="answer-content transition-all duration-300">
+              <div class="rounded-2xl bg-emerald-950/50 border border-emerald-400/40 p-3.5">
+                <p class="text-xl font-game font-bold text-emerald-300">✔ Vénus</p>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">Son atmosphère très épaisse retient la chaleur (effet de serre intense, plus de 430 °C), ce qui la rend plus chaude que Mercure !</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="space-card rounded-3xl p-5 corrige-item" data-q="4">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <h3 class="font-game text-lg font-bold text-sky-300">4. À la surface de Mercure, on retrouve… (Encercle les bonnes réponses)</h3>
+              <button type="button" onclick="toggleSingleAnswer(this)" class="toggle-ans-btn btn-game btn-game-slate px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 no-print">Masquer</button>
+            </div>
+            <div class="answer-content transition-all duration-300">
+              <div class="flex flex-wrap gap-2.5 items-center text-sm sm:text-base">
+                <span class="px-3 py-1.5 text-slate-400 line-through">De la forêt</span>
+                <span class="px-4 py-1.5 font-bold text-emerald-200 circled-answer">✔ des cratères</span>
+                <span class="px-3 py-1.5 text-slate-400 line-through">de la vie</span>
+                <span class="px-4 py-1.5 font-bold text-emerald-200 circled-answer">✔ De la poussière</span>
+                <span class="px-3 py-1.5 text-slate-400 line-through">de l'eau</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- QUESTION 5 & 6 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <article class="space-card rounded-3xl p-5 corrige-item" data-q="5">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <h3 class="font-game text-lg font-bold text-sky-300">5. Quel pourcentage d'eau retrouve-t-on sur la Terre ?</h3>
+              <button type="button" onclick="toggleSingleAnswer(this)" class="toggle-ans-btn btn-game btn-game-slate px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 no-print">Masquer</button>
+            </div>
+            <div class="answer-content transition-all duration-300">
+              <div class="rounded-2xl bg-emerald-950/50 border border-emerald-400/40 p-3.5">
+                <p class="text-xl font-game font-bold text-emerald-300">✔ Environ 70 % <span class="text-sm font-sans font-normal text-slate-300">(ou 71 % / près des ¾)</span></p>
+              </div>
+            </div>
+          </article>
+
+          <article class="space-card rounded-3xl p-5 corrige-item" data-q="6">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <h3 class="font-game text-lg font-bold text-sky-300">6. Quel nom donne-t-on à la planète Mars ?</h3>
+              <button type="button" onclick="toggleSingleAnswer(this)" class="toggle-ans-btn btn-game btn-game-slate px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 no-print">Masquer</button>
+            </div>
+            <div class="answer-content transition-all duration-300">
+              <div class="grid grid-cols-2 gap-2 text-sm sm:text-base">
+                <div class="px-3 py-1.5 text-slate-400">a) Planète bleue</div>
+                <div class="px-3.5 py-1.5 font-bold text-emerald-200 circled-answer">✔ c) Planète rouge</div>
+                <div class="px-3 py-1.5 text-slate-400">b) Planète jaune</div>
+                <div class="px-3 py-1.5 text-slate-400">d) Planète mauve</div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- QUESTION 7 & 8 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <article class="space-card rounded-3xl p-5 corrige-item" data-q="7">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <h3 class="font-game text-lg font-bold text-sky-300">7. Vrai ou faux : Vénus est pour nous la planète la plus brillante.</h3>
+              <button type="button" onclick="toggleSingleAnswer(this)" class="toggle-ans-btn btn-game btn-game-slate px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 no-print">Masquer</button>
+            </div>
+            <div class="answer-content transition-all duration-300">
+              <div class="rounded-2xl bg-emerald-950/50 border border-emerald-400/40 p-3.5">
+                <p class="text-xl font-game font-bold text-emerald-300">✔ Vrai</p>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">Ses nuages épais réfléchissent beaucoup la lumière du Soleil ; on l'appelle souvent « l'étoile du berger ».</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="space-card rounded-3xl p-5 corrige-item" data-q="8">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <h3 class="font-game text-lg font-bold text-sky-300">8. Quelle est la plus grosse planète de notre système solaire ?</h3>
+              <button type="button" onclick="toggleSingleAnswer(this)" class="toggle-ans-btn btn-game btn-game-slate px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 no-print">Masquer</button>
+            </div>
+            <div class="answer-content transition-all duration-300">
+              <div class="rounded-2xl bg-emerald-950/50 border border-emerald-400/40 p-3.5">
+                <p class="text-xl font-game font-bold text-emerald-300">✔ Jupiter</p>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">C'est la plus grande des géantes gazeuses (planètes joviennes).</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- QUESTION 9 (4 Vrai/Faux) -->
+        <article class="space-card rounded-3xl p-5 corrige-item" data-q="9">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-game text-lg sm:text-xl font-bold text-sky-300">9. Vrai ou faux</h3>
+            <button type="button" onclick="toggleSingleAnswer(this)" class="toggle-ans-btn btn-game btn-game-slate px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 no-print">Masquer</button>
+          </div>
+          <div class="answer-content transition-all duration-300 space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl bg-slate-900/75 border border-slate-700 p-3.5">
+              <span class="text-slate-100">• Ce sont les gaz qui provoquent les tempêtes et les cyclones sur Jupiter.</span>
+              <span class="px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold text-sm self-start sm:self-center shrink-0">✔ Vrai</span>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl bg-slate-900/75 border border-slate-700 p-3.5">
+              <span class="text-slate-100">• Sur Uranus, lorsqu'il fait jour ou lorsqu'il fait nuit, on en a pour 40 ans.</span>
+              <span class="px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold text-sm self-start sm:self-center shrink-0">✔ Vrai <span class="text-xs font-normal">(~42 ans par pôle)</span></span>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl bg-slate-900/75 border border-slate-700 p-3.5">
+              <span class="text-slate-100">• Neptune est la plus éloignée des planètes de notre système solaire.</span>
+              <span class="px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold text-sm self-start sm:self-center shrink-0">✔ Vrai</span>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl bg-slate-900/75 border border-slate-700 p-3.5">
+              <div>
+                <span class="text-slate-100">• Le soleil n'est pas une étoile, mais une grosse boule de feu.</span>
+                <p class="text-xs text-amber-300 mt-0.5">Explication : Le Soleil <strong>est une étoile</strong> composée de plasma (hydrogène et hélium), et non une boule de feu.</p>
+              </div>
+              <span class="px-3.5 py-1 rounded-full bg-rose-500/20 border border-rose-400 text-rose-300 font-bold text-sm self-start sm:self-center shrink-0">✖ Faux</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- QUESTION 10 & 11 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <article class="space-card rounded-3xl p-5 corrige-item" data-q="10">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <h3 class="font-game text-lg font-bold text-sky-300">10. Pourquoi dit-on que la surface de Mars est pratiquement recouverte de terre rouge ?</h3>
+              <button type="button" onclick="toggleSingleAnswer(this)" class="toggle-ans-btn btn-game btn-game-slate px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 no-print">Masquer</button>
+            </div>
+            <div class="answer-content transition-all duration-300 space-y-1.5 text-sm">
+              <p class="text-slate-400">a) Elle a été peinte par les hommes.</p>
+              <p class="p-2.5 font-bold text-emerald-200 circled-answer rounded-2xl">✔ b) Elle contient un métal (le fer) qui colore le sol à cause d'un phénomène semblable à la rouille.</p>
+              <p class="text-slate-400">c) Le feu provoqué par les explosions donne cette couleur au sol.</p>
+              <p class="text-slate-400">d) La lave des volcans donne cette couleur au sol.</p>
+            </div>
+          </article>
+
+          <article class="space-card rounded-3xl p-5 corrige-item" data-q="11">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <h3 class="font-game text-lg font-bold text-sky-300">11. Pourquoi dit-on que le soleil permet la vie sur la Terre ?</h3>
+              <button type="button" onclick="toggleSingleAnswer(this)" class="toggle-ans-btn btn-game btn-game-slate px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 no-print">Masquer</button>
+            </div>
+            <div class="answer-content transition-all duration-300 space-y-1.5 text-sm">
+              <p class="text-slate-400">a) Parce qu'elle est belle.</p>
+              <p class="text-slate-400">b) Parce qu'elle est gigantesque.</p>
+              <p class="p-2.5 font-bold text-emerald-200 circled-answer rounded-2xl">✔ c) Par son rayonnement (chaleur et lumière).</p>
+              <p class="text-slate-400">d) Parce qu'elle est placée à une distance trop grande de la Terre.</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- QUESTION 12 -->
+        <article class="space-card rounded-3xl p-5 corrige-item" data-q="12">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-game text-lg sm:text-xl font-bold text-sky-300">
+              12. Quelles sont les deux caractéristiques importantes qui permettent la vie sur la Terre ? Replace les lettres dans le bon ordre.
+            </h3>
+            <button type="button" onclick="toggleSingleAnswer(this)" class="toggle-ans-btn btn-game btn-game-slate px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 no-print">Masquer</button>
+          </div>
+          <div class="answer-content transition-all duration-300 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-emerald-950/50 border border-emerald-400/40 p-4">
+              <p class="text-xs text-slate-400 font-mono">X o y e n g è →</p>
+              <p class="text-2xl font-game font-bold text-emerald-300 mt-1">✔ Oxygène</p>
+            </div>
+            <div class="rounded-2xl bg-emerald-950/50 border border-emerald-400/40 p-4">
+              <p class="text-xs text-slate-400 font-mono">n n o e b &nbsp;&nbsp; e m t p é e r a u t r →</p>
+              <p class="text-2xl font-game font-bold text-emerald-300 mt-1">✔ Bonne température</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- QUESTION 13 & 14 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <article class="space-card rounded-3xl p-5 corrige-item" data-q="13">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <h3 class="font-game text-lg font-bold text-sky-300">13. Qu'est-ce qu'un satellite naturel ?</h3>
+              <button type="button" onclick="toggleSingleAnswer(this)" class="toggle-ans-btn btn-game btn-game-slate px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 no-print">Masquer</button>
+            </div>
+            <div class="answer-content transition-all duration-300 space-y-1.5 text-sm">
+              <p class="text-slate-400">a) Un satellite qui a été fabriqué par l'homme.</p>
+              <p class="text-slate-400">b) Un élément de la nature qui permet la vie sur Terre.</p>
+              <p class="p-2.5 font-bold text-emerald-200 circled-answer rounded-2xl">✔ c) Un satellite naturel est un satellite qui a été fabriqué grâce à la nature.</p>
+              <p class="text-slate-400">d) Une espèce animale en voie de disparition.</p>
+            </div>
+          </article>
+
+          <article class="space-card rounded-3xl p-5 corrige-item" data-q="14">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <h3 class="font-game text-lg font-bold text-sky-300">14. Qu'est-ce qu'un satellite artificiel ?</h3>
+              <button type="button" onclick="toggleSingleAnswer(this)" class="toggle-ans-btn btn-game btn-game-slate px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 no-print">Masquer</button>
+            </div>
+            <div class="answer-content transition-all duration-300 space-y-1.5 text-sm">
+              <p class="p-2.5 font-bold text-emerald-200 circled-answer rounded-2xl">✔ a) Un satellite artificiel est un satellite qui a été fabriqué par l'homme.</p>
+              <p class="text-slate-400">b) Un élément de la nature qui permet la vie sur Terre.</p>
+              <p class="text-slate-400">c) Un satellite qui a été fabriqué grâce à la nature.</p>
+              <p class="text-slate-400">d) Une espèce animale en voie de disparition.</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- QUESTION 15 (Grille illustrée a à f + outil d'adaptation enseignant) -->
+        <article class="space-card rounded-3xl p-5 corrige-item" data-q="15">
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <div>
+              <h3 class="font-game text-lg sm:text-xl font-bold text-sky-300">15. Indique s'il s'agit d'un satellite naturel ou artificiel.</h3>
+              <p class="text-xs sm:text-sm text-amber-200/90 mt-1">
+                💡 <strong>Repère visuel :</strong> <em>Naturel</em> = astre rond/rocheux créé par la nature (ex. Lune, lunes de planètes) • <em>Artificiel</em> = appareil en métal avec panneaux solaires/antennes fabriqué par l'humain (ex. ISS, sonde, télescope).
+                <span class="no-print">Cliquez sur une carte pour basculer son étiquette si l'ordre des images sur votre feuille imprimée diffère !</span>
+              </p>
+            </div>
+            <button type="button" onclick="toggleSingleAnswer(this)" class="toggle-ans-btn btn-game btn-game-slate px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 no-print">Masquer</button>
+          </div>
+          <div class="answer-content transition-all duration-300 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4" id="q15-grid">
+            <!-- Généré proprement par JS avec 6 illustrations SVG distinctes -->
+          </div>
+        </article>
+
+        <!-- QUESTION 16 -->
+        <article class="space-card rounded-3xl p-5 corrige-item" data-q="16">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-game text-lg sm:text-xl font-bold text-sky-300">16. Que représente cette image ? Complète la phrase.</h3>
+            <button type="button" onclick="toggleSingleAnswer(this)" class="toggle-ans-btn btn-game btn-game-slate px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 no-print">Masquer</button>
+          </div>
+          <div class="answer-content transition-all duration-300 flex flex-col md:flex-row items-center gap-5">
+            <!-- Schéma SVG animé de l'orbite -->
+            <div class="rounded-2xl bg-slate-950/90 border border-sky-400/30 p-3 shrink-0">
+              <svg viewBox="0 0 300 185" class="w-64 sm:w-72 h-auto" role="img" aria-label="Schéma montrant un astre tournant en orbite autour d'un autre astre plus gros">
+                <!-- Trajectoire orbitale -->
+                <ellipse cx="150" cy="95" rx="115" ry="58" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="7 5" />
+                <!-- Flèche directionnelle -->
+                <polygon points="150,32 162,38 150,44" fill="#38BDF8" />
+                <!-- Gros astre central (Soleil) -->
+                <circle cx="150" cy="95" r="28" fill="#FACC15" stroke="#F97316" stroke-width="3" />
+                <text x="150" y="99" text-anchor="middle" fill="#7C2D12" font-size="11" font-weight="800">Soleil</text>
+                <!-- Astre en orbite (Terre) -->
+                <circle cx="265" cy="95" r="12" fill="#0284C7" stroke="#BAE6FD" stroke-width="2" />
+                <circle cx="262" cy="92" r="3" fill="#22C55E" />
+                <!-- Étiquette Orbite -->
+                <text x="150" y="22" text-anchor="middle" fill="#7DD3FC" font-size="13" font-weight="800">Trajectoire : ORBITE</text>
+                <text x="260" y="122" text-anchor="middle" fill="#E2E8F0" font-size="11" font-weight="700">Planète</text>
+              </svg>
+            </div>
+            <div class="rounded-2xl bg-emerald-950/50 border border-emerald-400/40 p-5 flex-1">
+              <p class="text-base sm:text-lg text-slate-100 leading-relaxed">
+                « Un astre suit parfois une trajectoire tout autour d'un autre astre plus gros. On dit qu'il tourne en
+                <span class="inline-block px-3.5 py-0.5 mx-1 rounded-xl bg-emerald-500/25 border-2 border-emerald-400 font-game font-bold text-emerald-300 text-xl">orbite</span>. »
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==========================================================================
+       PETITE FENÊTRE POP-UP D'INFORMATIONS SUR LA PLANÈTE CLIQUÉE
+       ========================================================================== -->
+  <div id="planet-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="planet-modal-title" onclick="handleModalBackdropClick(event)">
+    <div id="planet-modal-card" class="space-card w-full max-w-lg rounded-3xl p-5 sm:p-6 border-2 border-sky-400/60 shadow-2xl shadow-sky-900/60 animate-pop relative">
+      <!-- Bouton Fermer en haut à droite -->
+      <button type="button" onclick="closePlanetModal()" class="btn-game btn-game-slate w-9 h-9 rounded-xl flex items-center justify-center text-base font-bold absolute top-4 right-4" aria-label="Fermer la fenêtre">
+        ✕
+      </button>
+
+      <!-- Contenu dynamique de la planète (rempli par JS) -->
+      <div id="planet-modal-content"></div>
+
+      <!-- Navigation rapide entre planètes + bouton Fermer -->
+      <div class="mt-5 pt-4 border-t border-slate-700/80 flex items-center justify-between gap-2">
+        <button type="button" onclick="navigatePlanetModal(-1)" class="btn-game btn-game-slate px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold">
+          ⬅️ Précédente
+        </button>
+        <button type="button" onclick="closePlanetModal()" class="btn-game btn-game-cyan px-5 py-2 rounded-xl text-sm font-bold">
+          Compris !
+        </button>
+        <button type="button" onclick="navigatePlanetModal(1)" class="btn-game btn-game-slate px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold">
+          Suivante ➡️
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       LOGIQUE JAVASCRIPT COMPLETE (AUDIO, ÉTOILES, EXPLORATEUR, QUIZ, CORRIGÉ)
+       ========================================================================== -->
+  <script>
+    /* ========================================================================
+       1. MOTEUR AUDIO SYNTHÉTISÉ (WEB AUDIO API — AUCUNE URL EXTERNE)
+       ======================================================================== */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(freq, duration = 0.12, type = 'sine', volume = 0.12, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (e) {
+        // Ignore silencieusement si l'audio est bloqué par le navigateur
+      }
+    }
+
+    function sfxClick() {
+      playTone(540, 0.06, 'triangle', 0.08);
+    }
+
+    function sfxCorrect() {
+      playTone(523.25, 0.11, 'sine', 0.13, 0);
+      playTone(659.25, 0.12, 'sine', 0.13, 0.09);
+      playTone(783.99, 0.22, 'sine', 0.15, 0.18);
+    }
+
+    function sfxWrong() {
+      playTone(250, 0.16, 'sawtooth', 0.08, 0);
+      playTone(190, 0.24, 'sawtooth', 0.08, 0.14);
+    }
+
+    function sfxHint() {
+      playTone(440, 0.1, 'triangle', 0.1, 0);
+      playTone(620, 0.16, 'triangle', 0.1, 0.09);
+    }
+
+    function sfxVictory() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => playTone(n, 0.22, 'triangle', 0.14, i * 0.11));
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const icon = document.getElementById('sound-icon');
+      const label = document.getElementById('sound-label');
+      if (icon) icon.textContent = soundEnabled ? '🔊' : '🔇';
+      if (label) label.textContent = soundEnabled ? 'Sons ON' : 'Sons OFF';
+      if (soundEnabled) sfxClick();
+      showToast(soundEnabled ? 'Effets sonores activés 🔊' : 'Effets sonores coupés 🔇', 'sky');
+    }
+
+    /* ========================================================================
+       2. NOTIFICATIONS FLOTTANTES (REMPLACE ALERT())
+       ======================================================================== */
+    function showToast(message, tone = 'sky') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        sky: 'bg-slate-900/95 border-sky-400/70 text-sky-100',
+        green: 'bg-emerald-950/95 border-emerald-400/70 text-emerald-100',
+        amber: 'bg-amber-950/95 border-amber-400/70 text-amber-100'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto rounded-2xl border-2 px-4 py-3 text-sm font-bold shadow-xl animate-pop ${colors[tone] || colors.sky}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 320);
+      }, 2400);
+    }
+
+    /* ========================================================================
+       3. NAVIGATION ENTRE LES 3 ONGLETS
+       ======================================================================== */
+    function switchTab(tabName) {
+      sfxClick();
+      const tabs = ['cours', 'quiz', 'corrige'];
+      tabs.forEach((t) => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`panel-${t}`);
+        const isActive = t === tabName;
+        if (btn) {
+          btn.classList.toggle('active-tab', isActive);
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        }
+        if (panel) {
+          panel.classList.toggle('hidden', !isActive);
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ========================================================================
+       4. EXPLORATEUR INTERACTIF DES PLANÈTES (ALIGNÉ + ORBITES RÉELLES + POP-UP)
+       ======================================================================== */
+    const PLANET_ORDER = ['soleil', 'mercure', 'venus', 'terre', 'mars', 'jupiter', 'saturne', 'uranus', 'neptune'];
+
+    const PLANETS_DATA = {
+      soleil: {
+        name: 'Le Soleil',
+        badge: 'Étoile centrale • Plasma',
+        revolution: 'Centre du système',
+        colorClass: 'text-amber-300',
+        emoji: '☀️',
+        alignedX: 55,
+        alignedR: 52,
+        facts: [
+          'C\'est une étoile composée de plasma (hydrogène et hélium), et non une boule de feu.',
+          'Sa vraie couleur est blanche : il nous paraît jaune ou rouge selon les instruments ou notre atmosphère.',
+          'Son diamètre est environ 109 fois plus grand que celui de la Terre !',
+          'Son rayonnement (chaleur et lumière) rend la vie possible sur notre planète.'
+        ]
+      },
+      mercure: {
+        name: '1. Mercure',
+        badge: 'Planète tellurique (rocheuse)',
+        revolution: '88 jours',
+        colorClass: 'text-stone-300',
+        emoji: '🪨',
+        alignedX: 155,
+        alignedR: 21,
+        facts: [
+          'C\'est la planète la plus proche du Soleil et la plus petite du système solaire.',
+          'Sa surface rocheuse est couverte de cratères et de poussière, sans eau ni vie.',
+          'C\'est la plus rapide : sa révolution autour du Soleil dure seulement 88 jours !',
+          'Il y fait brûlant le jour (plus de 400 °C) et glacial la nuit (-175 °C).'
+        ]
+      },
+      venus: {
+        name: '2. Vénus',
+        badge: 'Planète tellurique (rocheuse)',
+        revolution: '225 jours',
+        colorClass: 'text-yellow-300',
+        emoji: '✨',
+        alignedX: 228,
+        alignedR: 27,
+        facts: [
+          'Planète la plus chaude du système solaire (plus de 430 °C) grâce à son atmosphère très épaisse.',
+          'Pour nous sur Terre, c\'est la planète la plus brillante dans le ciel (l\'étoile du berger).',
+          'C\'est une planète rocheuse presque de la même taille que la Terre.',
+          'Elle complète un tour complet autour du Soleil (révolution) en 225 jours.'
+        ]
+      },
+      terre: {
+        name: '3. La Terre',
+        badge: 'Planète tellurique • Planète bleue',
+        revolution: '1 an (365 jours)',
+        colorClass: 'text-sky-300',
+        emoji: '🌍',
+        alignedX: 308,
+        alignedR: 29,
+        facts: [
+          '3e planète à partir du Soleil et la seule planète connue qui abrite la vie.',
+          'Environ 70 % de sa surface est recouverte d\'eau (océans, mers et lacs).',
+          'Elle réunit l\'oxygène, une bonne température et le rayonnement idéal du Soleil.',
+          'Elle possède un satellite naturel qui tourne en orbite autour d\'elle : la Lune.'
+        ]
+      },
+      mars: {
+        name: '4. Mars',
+        badge: 'Planète tellurique • Planète rouge',
+        revolution: '2 ans (687 jours)',
+        colorClass: 'text-rose-300',
+        emoji: '🔴',
+        alignedX: 386,
+        alignedR: 24,
+        facts: [
+          '4e planète à partir du Soleil, surnommée la « planète rouge ».',
+          'Son sol est rouge car il contient du fer, un métal qui colore la terre comme la rouille.',
+          'C\'est une planète rocheuse accompagnée de deux petites lunes naturelles (Phobos et Déimos).',
+          'Sa révolution autour du Soleil dure environ 2 ans terrestres (687 jours).'
+        ]
+      },
+      jupiter: {
+        name: '5. Jupiter',
+        badge: 'Planète jovienne (géante gazeuse)',
+        revolution: '12 ans',
+        colorClass: 'text-orange-300',
+        emoji: '🌪️',
+        alignedX: 510,
+        alignedR: 46,
+        facts: [
+          'C\'est la plus grosse planète de tout notre système solaire !',
+          'Elle est composée de gaz qui provoquent d\'immenses tempêtes et cyclones.',
+          'Sa célèbre Grande Tache rouge est une tempête géante plus grande que la Terre.',
+          'Elle possède de nombreux satellites naturels et met environ 12 ans à faire le tour du Soleil.'
+        ]
+      },
+      saturne: {
+        name: '6. Saturne',
+        badge: 'Planète jovienne (géante gazeuse)',
+        revolution: '29 ans',
+        colorClass: 'text-amber-200',
+        emoji: '🪐',
+        alignedX: 648,
+        alignedR: 48,
+        facts: [
+          'C\'est la 2e plus grosse planète de notre système solaire.',
+          'Elle est célèbre pour ses magnifiques anneaux faits de glace et de roches.',
+          'C\'est une géante gazeuse très froide qui compte de nombreux satellites naturels (comme Titan).',
+          'Sa révolution autour du Soleil dure environ 29 ans terrestres.'
+        ]
+      },
+      uranus: {
+        name: '7. Uranus',
+        badge: 'Planète jovienne (géante gazeuse)',
+        revolution: '84 ans',
+        colorClass: 'text-cyan-300',
+        emoji: '❄️',
+        alignedX: 775,
+        alignedR: 33,
+        facts: [
+          'Géante gazeuse très froide de couleur bleu-vert, entourée de fins anneaux.',
+          'Elle est tellement penchée sur le côté qu\'elle semble rouler sur son orbite !',
+          'Lorsqu\'il fait jour ou lorsqu\'il fait nuit sur Uranus, on en a pour environ 40 ans !',
+          'Elle met environ 84 ans pour accomplir un seul tour autour du Soleil.'
+        ]
+      },
+      neptune: {
+        name: '8. Neptune',
+        badge: 'Planète jovienne (géante gazeuse)',
+        revolution: '165 ans',
+        colorClass: 'text-blue-300',
+        emoji: '🌊',
+        alignedX: 888,
+        alignedR: 30,
+        facts: [
+          'C\'est la 8e et la plus éloignée des planètes de notre système solaire.',
+          'Géante gazeuse bleu profond balayée par des vents glacials extrêmement puissants.',
+          'Il y fait très froid : autour de -210 °C !',
+          'Elle a la plus longue révolution : environ 165 ans pour faire le tour du Soleil.'
+        ]
+      }
+    };
+
+    let currentSelectedPlanet = 'terre';
+    let solarSystemOpen = false;
+
+    /* Ouvrir ou fermer la vue interactive du système solaire en orbite (bouton sous le schéma aligné) */
+    function toggleSolarSystemView() {
+      sfxClick();
+      solarSystemOpen = !solarSystemOpen;
+      const viewSolar = document.getElementById('view-solar-system');
+      const btnLabel = document.getElementById('btn-toggle-solar-label');
+
+      if (viewSolar) {
+        viewSolar.classList.toggle('hidden', !solarSystemOpen);
+      }
+      if (btnLabel) {
+        btnLabel.textContent = solarSystemOpen
+          ? 'Masquer le système solaire interactif (en orbite)'
+          : 'Système solaire interactif (Soleil au centre — Voir les orbites)';
+      }
+
+      if (solarSystemOpen) {
+        orbitLastTimestamp = performance.now();
+        updateOrbitHighlight(currentSelectedPlanet);
+        if (viewSolar) {
+          setTimeout(() => viewSolar.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+        }
+      }
+    }
+
+    /* Sélectionner une planète et ouvrir sa petite fenêtre pop-up avec 4 super informations */
+    function selectPlanet(planetKey) {
+      sfxClick();
+      const data = PLANETS_DATA[planetKey];
+      if (!data) return;
+      currentSelectedPlanet = planetKey;
+
+      // Mettre en évidence l'astre dans la vue alignée (sans déplacer la planète)
+      document.querySelectorAll('.planet-node').forEach((el) => el.classList.remove('selected-planet'));
+      const targetNode = document.getElementById(`node-${planetKey}`);
+      if (targetNode) targetNode.classList.add('selected-planet');
+
+      // Positionner uniquement le halo discret en pointillés
+      const halo = document.getElementById('aligned-selection-halo');
+      if (halo) {
+        halo.setAttribute('cx', data.alignedX);
+        halo.setAttribute('r', data.alignedR);
+        halo.setAttribute('opacity', '0.9');
+      }
+
+      // Mettre en valeur l'orbite correspondante dans la vue Système solaire
+      updateOrbitHighlight(planetKey);
+
+      // Ouvrir la petite fenêtre modale avec les 4 super informations
+      openPlanetModal(planetKey);
+    }
+
+    function openPlanetModal(planetKey) {
+      const data = PLANETS_DATA[planetKey];
+      const modal = document.getElementById('planet-modal');
+      const content = document.getElementById('planet-modal-content');
+      if (!data || !modal || !content) return;
+
+      content.innerHTML = `
+        <div class="pr-10">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="w-12 h-12 rounded-2xl bg-slate-900/90 border border-sky-400/40 flex items-center justify-center text-3xl shrink-0">${data.emoji}</span>
+            <div>
+              <h3 id="planet-modal-title" class="font-game text-2xl sm:text-3xl font-bold ${data.colorClass} leading-tight">${data.name}</h3>
+              <p class="text-xs sm:text-sm text-slate-300 font-bold mt-0.5">${data.badge}</p>
+            </div>
+          </div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-sky-500/20 text-sky-200 border border-sky-400/35 mt-1 mb-4">
+            <span>🔄</span>
+            <span>Révolution autour du Soleil : ${data.revolution}</span>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-slate-950/75 border border-sky-400/25 p-4">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2.5">✨ 4 super informations à retenir</p>
+          <ul class="space-y-2.5 text-sm sm:text-base text-slate-100 leading-snug">
+            ${data.facts.map((f) => `<li class="flex items-start gap-2.5"><span class="text-amber-300 font-bold mt-0.5">✦</span><span>${f}</span></li>`).join('')}
+          </ul>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+    }
+
+    function closePlanetModal() {
+      sfxClick();
+      const modal = document.getElementById('planet-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function handleModalBackdropClick(event) {
+      if (event.target && event.target.id === 'planet-modal') {
+        closePlanetModal();
+      }
+    }
+
+    function navigatePlanetModal(step) {
+      const idx = PLANET_ORDER.indexOf(currentSelectedPlanet);
+      const nextIdx = (idx + step + PLANET_ORDER.length) % PLANET_ORDER.length;
+      selectPlanet(PLANET_ORDER[nextIdx]);
+    }
+
+    /* ========================================================================
+       4B. MOTEUR ORBITAL INTERACTIF DU SYSTÈME SOLAIRE (SOLEIL AU CENTRE)
+       ======================================================================== */
+    const ORBIT_CENTER = 340;
+    let orbitPlaying = true;
+    let orbitSpeedMultiplier = 1;
+    let orbitShowLabels = true;
+    let orbitLastTimestamp = 0;
+    let moonAngle = 0;
+
+    // Configuration des 8 planètes : rayons d'orbite croissants, vitesses décroissantes (comme en réalité)
+    const ORBIT_PLANETS = [
+      { key: 'mercure', label: 'Mercure', orbitR: 62,  size: 6,  speed: 1.85, angle: 0.4,  fill: 'url(#gradMercury)', isTelluric: true },
+      { key: 'venus',   label: 'Vénus',   orbitR: 88,  size: 9,  speed: 1.28, angle: 2.1,  fill: 'url(#gradVenus)',   isTelluric: true },
+      { key: 'terre',   label: 'Terre',   orbitR: 118, size: 10, speed: 0.92, angle: 4.0,  fill: 'url(#gradEarth)',   isTelluric: true, hasMoon: true },
+      { key: 'mars',    label: 'Mars',    orbitR: 148, size: 8,  speed: 0.66, angle: 5.4,  fill: 'url(#gradMars)',    isTelluric: true },
+      { key: 'jupiter', label: 'Jupiter', orbitR: 196, size: 19, speed: 0.36, angle: 1.1,  fill: 'url(#gradJupiter)', isTelluric: false },
+      { key: 'saturne', label: 'Saturne', orbitR: 242, size: 15, speed: 0.25, angle: 3.3,  fill: 'url(#gradSaturn)',  isTelluric: false, hasRings: true },
+      { key: 'uranus',  label: 'Uranus',  orbitR: 282, size: 12, speed: 0.17, angle: 5.0,  fill: 'url(#gradUranus)',  isTelluric: false, hasThinRing: true },
+      { key: 'neptune', label: 'Neptune', orbitR: 316, size: 11.5, speed: 0.12, angle: 2.5, fill: 'url(#gradNeptune)', isTelluric: false }
+    ];
+
+    function initSolarOrbitView() {
+      const pathsLayer = document.getElementById('orbit-paths-layer');
+      const planetsLayer = document.getElementById('orbit-planets-layer');
+      if (!pathsLayer || !planetsLayer) return;
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+      pathsLayer.innerHTML = '';
+      planetsLayer.innerHTML = '';
+
+      // Ceinture d'astéroïdes discrète entre Mars (148) et Jupiter (196)
+      for (let i = 0; i < 42; i++) {
+        const ang = (i / 42) * Math.PI * 2 + (i % 3) * 0.05;
+        const rad = 169 + ((i * 7) % 10);
+        const dot = document.createElementNS(svgNS, 'circle');
+        dot.setAttribute('cx', (ORBIT_CENTER + Math.cos(ang) * rad).toFixed(1));
+        dot.setAttribute('cy', (ORBIT_CENTER + Math.sin(ang) * rad).toFixed(1));
+        dot.setAttribute('r', (i % 3 === 0 ? 1.5 : 1));
+        dot.setAttribute('fill', 'rgba(148, 163, 184, 0.38)');
+        pathsLayer.appendChild(dot);
+      }
+
+      // Créer les 8 tracés d'orbites et les 8 groupes de planètes mobiles
+      ORBIT_PLANETS.forEach((p) => {
+        // Cercle orbital
+        const orbitCircle = document.createElementNS(svgNS, 'circle');
+        orbitCircle.setAttribute('id', `orbit-path-${p.key}`);
+        orbitCircle.setAttribute('cx', ORBIT_CENTER);
+        orbitCircle.setAttribute('cy', ORBIT_CENTER);
+        orbitCircle.setAttribute('r', p.orbitR);
+        orbitCircle.setAttribute('fill', 'none');
+        orbitCircle.setAttribute('stroke', p.isTelluric ? 'rgba(251, 146, 60, 0.28)' : 'rgba(125, 211, 252, 0.26)');
+        orbitCircle.setAttribute('stroke-width', '1.3');
+        orbitCircle.setAttribute('stroke-dasharray', '4 4');
+        orbitCircle.setAttribute('class', 'orbit-path');
+        pathsLayer.appendChild(orbitCircle);
+
+        // Groupe de la planète mobile
+        const g = document.createElementNS(svgNS, 'g');
+        g.setAttribute('id', `orbit-planet-${p.key}`);
+        g.setAttribute('class', 'orbit-planet-group');
+        g.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectPlanet(p.key);
+        });
+
+        // Zone tactile invisible généreuse (pour cliquer/toucher facilement même en mouvement)
+        const hitArea = document.createElementNS(svgNS, 'circle');
+        hitArea.setAttribute('cx', 0);
+        hitArea.setAttribute('cy', 0);
+        hitArea.setAttribute('r', Math.max(22, p.size + 8));
+        hitArea.setAttribute('fill', 'transparent');
+        g.appendChild(hitArea);
+
+        // Anneau de sélection de la planète
+        const selRing = document.createElementNS(svgNS, 'circle');
+        selRing.setAttribute('id', `orbit-sel-${p.key}`);
+        selRing.setAttribute('cx', 0);
+        selRing.setAttribute('cy', 0);
+        selRing.setAttribute('r', p.size + 6);
+        selRing.setAttribute('fill', 'none');
+        selRing.setAttribute('stroke', '#38BDF8');
+        selRing.setAttribute('stroke-width', '2');
+        selRing.setAttribute('opacity', '0');
+        g.appendChild(selRing);
+
+        // Anneaux de Saturne
+        if (p.hasRings) {
+          const ring = document.createElementNS(svgNS, 'ellipse');
+          ring.setAttribute('cx', 0);
+          ring.setAttribute('cy', 0);
+          ring.setAttribute('rx', p.size * 1.9);
+          ring.setAttribute('ry', p.size * 0.55);
+          ring.setAttribute('transform', 'rotate(-18)');
+          ring.setAttribute('fill', 'none');
+          ring.setAttribute('stroke', '#FDE68A');
+          ring.setAttribute('stroke-width', '3.5');
+          ring.setAttribute('opacity', '0.85');
+          g.appendChild(ring);
+        }
+
+        // Anneau fin d'Uranus
+        if (p.hasThinRing) {
+          const ringU = document.createElementNS(svgNS, 'ellipse');
+          ringU.setAttribute('cx', 0);
+          ringU.setAttribute('cy', 0);
+          ringU.setAttribute('rx', p.size * 0.45);
+          ringU.setAttribute('ry', p.size * 1.45);
+          ringU.setAttribute('transform', 'rotate(18)');
+          ringU.setAttribute('fill', 'none');
+          ringU.setAttribute('stroke', '#BAE6FD');
+          ringU.setAttribute('stroke-width', '1.5');
+          ringU.setAttribute('opacity', '0.7');
+          g.appendChild(ringU);
+        }
+
+        // Corps de la planète
+        const body = document.createElementNS(svgNS, 'circle');
+        body.setAttribute('class', 'orbit-planet-body');
+        body.setAttribute('cx', 0);
+        body.setAttribute('cy', 0);
+        body.setAttribute('r', p.size);
+        body.setAttribute('fill', p.fill);
+        g.appendChild(body);
+
+        // Petit continent sur la Terre + Lune en orbite autour de la Terre !
+        if (p.hasMoon) {
+          const cont = document.createElementNS(svgNS, 'circle');
+          cont.setAttribute('cx', -2.5);
+          cont.setAttribute('cy', -2);
+          cont.setAttribute('r', 3.5);
+          cont.setAttribute('fill', '#22C55E');
+          cont.setAttribute('opacity', '0.9');
+          g.appendChild(cont);
+
+          const moonOrbit = document.createElementNS(svgNS, 'circle');
+          moonOrbit.setAttribute('cx', 0);
+          moonOrbit.setAttribute('cy', 0);
+          moonOrbit.setAttribute('r', 17);
+          moonOrbit.setAttribute('fill', 'none');
+          moonOrbit.setAttribute('stroke', 'rgba(226, 232, 240, 0.35)');
+          moonOrbit.setAttribute('stroke-width', '1');
+          g.appendChild(moonOrbit);
+
+          const moon = document.createElementNS(svgNS, 'circle');
+          moon.setAttribute('id', 'orbit-earth-moon');
+          moon.setAttribute('cx', 17);
+          moon.setAttribute('cy', 0);
+          moon.setAttribute('r', 2.8);
+          moon.setAttribute('fill', '#E2E8F0');
+          g.appendChild(moon);
+        }
+
+        // Étiquette du nom de la planète
+        const text = document.createElementNS(svgNS, 'text');
+        text.setAttribute('class', 'orbit-planet-label');
+        text.setAttribute('x', 0);
+        text.setAttribute('y', -(p.size + 8));
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('fill', '#E2E8F0');
+        text.setAttribute('font-size', '11');
+        text.setAttribute('font-weight', '800');
+        text.setAttribute('pointer-events', 'none');
+        text.textContent = p.label;
+        g.appendChild(text);
+
+        planetsLayer.appendChild(g);
+        p.el = g;
+      });
+
+      // Position initiale immédiate
+      positionOrbitPlanets();
+      updateOrbitHighlight(currentSelectedPlanet);
+      orbitLastTimestamp = performance.now();
+      requestAnimationFrame(animateSolarSystem);
+    }
+
+    function positionOrbitPlanets() {
+      ORBIT_PLANETS.forEach((p) => {
+        if (!p.el) return;
+        // Sens antihoraire (comme en réalité vu du pôle Nord céleste)
+        const x = ORBIT_CENTER + Math.cos(p.angle) * p.orbitR;
+        const y = ORBIT_CENTER - Math.sin(p.angle) * p.orbitR;
+        p.el.setAttribute('transform', `translate(${x.toFixed(2)}, ${y.toFixed(2)})`);
+      });
+
+      const moonEl = document.getElementById('orbit-earth-moon');
+      if (moonEl) {
+        moonEl.setAttribute('cx', (Math.cos(moonAngle) * 17).toFixed(2));
+        moonEl.setAttribute('cy', (-Math.sin(moonAngle) * 17).toFixed(2));
+      }
+    }
+
+    function animateSolarSystem(timestamp) {
+      const dt = Math.min(0.05, Math.max(0, (timestamp - orbitLastTimestamp) / 1000));
+      orbitLastTimestamp = timestamp;
+
+      if (solarSystemOpen && orbitPlaying) {
+        ORBIT_PLANETS.forEach((p) => {
+          p.angle += p.speed * orbitSpeedMultiplier * dt * 0.55;
+        });
+        moonAngle += 4.2 * orbitSpeedMultiplier * dt * 0.55;
+        positionOrbitPlanets();
+      }
+      requestAnimationFrame(animateSolarSystem);
+    }
+
+    function updateOrbitHighlight(planetKey) {
+      ORBIT_PLANETS.forEach((p) => {
+        const pathEl = document.getElementById(`orbit-path-${p.key}`);
+        const selEl = document.getElementById(`orbit-sel-${p.key}`);
+        const isSelected = p.key === planetKey;
+        if (pathEl) pathEl.classList.toggle('active-orbit', isSelected);
+        if (selEl) selEl.setAttribute('opacity', isSelected ? '1' : '0');
+      });
+    }
+
+    function toggleOrbitPlay() {
+      sfxClick();
+      orbitPlaying = !orbitPlaying;
+      const btn = document.getElementById('orbit-play-btn');
+      if (btn) {
+        btn.innerHTML = orbitPlaying ? '<span>⏸️</span><span>Pause</span>' : '<span>▶️</span><span>Lecture</span>';
+      }
+    }
+
+    function setOrbitSpeed(multiplier) {
+      sfxClick();
+      orbitSpeedMultiplier = multiplier;
+      document.querySelectorAll('.orbit-speed-btn').forEach((b) => {
+        b.classList.remove('bg-sky-500/30', 'text-sky-200', 'border', 'border-sky-400/50');
+        b.classList.add('text-slate-300');
+      });
+      const id = multiplier < 0.8 ? 'speed-slow' : multiplier > 1.5 ? 'speed-fast' : 'speed-normal';
+      const activeBtn = document.getElementById(id);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-sky-500/30', 'text-sky-200', 'border', 'border-sky-400/50');
+        activeBtn.classList.remove('text-slate-300');
+      }
+    }
+
+    function toggleOrbitLabels() {
+      sfxClick();
+      orbitShowLabels = !orbitShowLabels;
+      document.querySelectorAll('.orbit-planet-label').forEach((lbl) => {
+        lbl.style.display = orbitShowLabels ? 'block' : 'none';
+      });
+      const btn = document.getElementById('orbit-labels-btn');
+      if (btn) btn.textContent = orbitShowLabels ? '🏷️ Noms : ON' : '🏷️ Noms : OFF';
+    }
+
+    /* ========================================================================
+       5. BANQUE DES 20 QUESTIONS DU QUIZ INTERGALACTIQUE (ONGLET 2)
+       ======================================================================== */
+    const QUIZ_QUESTIONS = [
+      {
+        type: 'QCM',
+        question: 'Dans quelle galaxie se trouve notre système solaire ?',
+        options: ['La Voie lactée', 'La Galaxie rouge', 'La Ceinture d\'Orion', 'L\'Étoile polaire'],
+        answerIndex: 0,
+        hint: 'Son nom rappelle une route blanche comme du lait dans le ciel nocturne.',
+        explanation: 'Notre système solaire se trouve dans une grande galaxie spirale appelée la Voie lactée.'
+      },
+      {
+        type: 'VRAI_FAUX',
+        question: 'Vrai ou Faux : Le Soleil n\'est pas une étoile, c\'est une grosse boule de feu.',
+        options: ['Vrai', 'Faux'],
+        answerIndex: 1,
+        hint: 'Relis la définition d\'une étoile : de quoi le Soleil est-il composé ?',
+        explanation: 'C\'est FAUX ! Le Soleil est bel et bien une étoile composée de plasma (gaz très chaud d\'hydrogène et d\'hélium) qui produit chaleur et lumière.'
+      },
+      {
+        type: 'QCM',
+        question: 'En partant du Soleil, quelle est la 3e planète de notre système solaire ?',
+        visual: `
+          <svg viewBox="0 0 460 95" class="w-full max-w-md h-auto bg-slate-950/75 rounded-2xl border border-sky-400/30 p-2">
+            <circle cx="32" cy="48" r="24" fill="#FACC15" />
+            <text x="32" y="52" text-anchor="middle" fill="#7C2D12" font-size="9" font-weight="800">Soleil</text>
+            <circle cx="110" cy="48" r="9" fill="#94A3B8" />
+            <text x="110" y="76" text-anchor="middle" fill="#CBD5E1" font-size="11" font-weight="700">1</text>
+            <circle cx="185" cy="48" r="13" fill="#EAB308" />
+            <text x="185" y="76" text-anchor="middle" fill="#CBD5E1" font-size="11" font-weight="700">2</text>
+            <circle cx="270" cy="48" r="16" fill="none" stroke="#38BDF8" stroke-width="3" stroke-dasharray="4 3" />
+            <text x="270" y="53" text-anchor="middle" fill="#38BDF8" font-size="15" font-weight="800">?</text>
+            <text x="270" y="78" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="800">3e planète</text>
+            <circle cx="355" cy="48" r="12" fill="#EF4444" />
+            <text x="355" y="76" text-anchor="middle" fill="#CBD5E1" font-size="11" font-weight="700">4</text>
+          </svg>
+        `,
+        options: ['Vénus', 'La Terre', 'Mars', 'Mercure'],
+        answerIndex: 1,
+        hint: 'Utilise la phrase : « Mon (1) vieux (2), tu (3)… » !',
+        explanation: 'C\'est la Terre ! L\'ordre est : 1. Mercure, 2. Vénus, 3. Terre, 4. Mars.'
+      },
+      {
+        type: 'QCM',
+        question: 'Sur quelle planète de notre système solaire la température est-elle la plus chaude ?',
+        options: ['Mercure', 'Vénus', 'Mars', 'Jupiter'],
+        answerIndex: 1,
+        hint: 'Attention au piège ! Ce n\'est pas la plus proche du Soleil, mais la 2e planète grâce à son atmosphère épaisse.',
+        explanation: 'Vénus est la planète la plus chaude (plus de 430 °C) parce que son atmosphère très dense emprisonne la chaleur.'
+      },
+      {
+        type: 'VRAI_FAUX',
+        question: 'Vrai ou Faux : En réalité, la vraie couleur du Soleil est blanche.',
+        options: ['Vrai', 'Faux'],
+        answerIndex: 0,
+        hint: 'Les couleurs jaune ou rouge qu\'on voit sur les photos dépendent souvent de l\'instrument utilisé pour l\'observer.',
+        explanation: 'C\'est VRAI ! Le Soleil émet une lumière blanche ; il apparaît jaune ou rouge selon les instruments ou notre atmosphère.'
+      },
+      {
+        type: 'QCM',
+        question: 'Quel groupe contient UNIQUEMENT des planètes telluriques (rocheuses) ?',
+        options: [
+          'Mercure, Vénus, Terre, Mars',
+          'Jupiter, Saturne, Uranus, Neptune',
+          'Terre, Mars, Jupiter, Saturne',
+          'Soleil, Lune, Terre, Mars'
+        ],
+        answerIndex: 0,
+        hint: 'Ce sont les 4 planètes les plus proches du Soleil.',
+        explanation: 'Les 4 planètes telluriques (faites surtout de roche) sont Mercure, Vénus, la Terre et Mars.'
+      },
+      {
+        type: 'QCM',
+        question: 'Qu\'est-ce qu\'on retrouve principalement à la surface de Mercure ?',
+        options: [
+          'Des forêts et des océans',
+          'Des cratères et de la poussière',
+          'Des glaciers géants et de la vie',
+          'Uniquement des gaz tourbillonnants'
+        ],
+        answerIndex: 1,
+        hint: 'La surface de Mercure ressemble beaucoup à celle de la Lune.',
+        explanation: 'La surface rocheuse de Mercure est couverte de cratères et de poussière, sans eau liquide ni vie.'
+      },
+      {
+        type: 'QCM',
+        question: 'Environ quel pourcentage de la surface de la Terre est recouvert d\'eau ?',
+        visual: `
+          <svg viewBox="0 0 220 90" class="w-56 h-auto bg-slate-950/75 rounded-2xl border border-sky-400/30 p-2">
+            <circle cx="52" cy="45" r="32" fill="#22C55E" />
+            <circle cx="52" cy="45" r="16" fill="none" stroke="#0284C7" stroke-width="32" stroke-dasharray="70.4 101" transform="rotate(-90 52 45)" />
+            <text x="148" y="38" text-anchor="middle" fill="#38BDF8" font-size="13" font-weight="800">Eau = ? %</text>
+            <text x="148" y="58" text-anchor="middle" fill="#86EFAC" font-size="11" font-weight="700">Continents = ~30 %</text>
+          </svg>
+        `,
+        options: ['Environ 25 %', 'Environ 50 %', 'Environ 70 %', 'Environ 95 %'],
+        answerIndex: 2,
+        hint: 'Si les continents occupent environ 30 %, combien reste-t-il sur 100 % ?',
+        explanation: 'Environ 70 % (près des trois quarts) de la Terre est recouverte d\'eau : c\'est pourquoi on l\'appelle la planète bleue !'
+      },
+      {
+        type: 'QCM',
+        question: 'Pourquoi la surface de Mars est-elle de couleur rouge ?',
+        options: [
+          'À cause de la lave qui recouvre toute la planète',
+          'Parce qu\'elle contient un métal (le fer) qui donne une couleur semblable à la rouille',
+          'À cause d\'explosions de feu constantes',
+          'Parce que le Soleil peint son sol en rouge'
+        ],
+        answerIndex: 1,
+        hint: 'Pense à ce qui arrive à un clou en métal laissé dehors sous la pluie…',
+        explanation: 'Le sol de Mars est riche en oxyde de fer : un phénomène semblable à la rouille lui donne sa célèbre couleur rouge !'
+      },
+      {
+        type: 'VRAI_FAUX',
+        question: 'Vrai ou Faux : Les planètes joviennes (gazeuses) sont plus petites et plus chaudes que les planètes telluriques.',
+        options: ['Vrai', 'Faux'],
+        answerIndex: 1,
+        hint: 'Pense à Jupiter, Saturne, Uranus et Neptune : sont-elles proches ou loin du Soleil ?',
+        explanation: 'C\'est FAUX ! Les planètes joviennes sont beaucoup plus GRANDES et beaucoup plus FROIDES (entre -220 °C et -110 °C) car elles sont plus éloignées du Soleil.'
+      },
+      {
+        type: 'QCM',
+        question: 'Quelle est la plus grosse planète de notre système solaire ?',
+        options: ['Saturne', 'Neptune', 'Jupiter', 'La Terre'],
+        answerIndex: 2,
+        hint: 'C\'est la 5e planète, célèbre pour sa Grande Tache rouge.',
+        explanation: 'Jupiter est la plus grosse planète de notre système solaire !'
+      },
+      {
+        type: 'VRAI_FAUX',
+        question: 'Vrai ou Faux : Ce sont les gaz qui provoquent les immenses tempêtes et les cyclones sur Jupiter.',
+        options: ['Vrai', 'Faux'],
+        answerIndex: 0,
+        hint: 'Jupiter est une géante gazeuse balayée par des vents très puissants.',
+        explanation: 'C\'est VRAI ! Les mouvements de gaz dans l\'atmosphère de Jupiter créent des tempêtes géantes, comme la Grande Tache rouge.'
+      },
+      {
+        type: 'QCM',
+        question: 'Sur quelle planète un jour ou une nuit peut-il durer environ 40 ans ?',
+        options: ['Mercure', 'Mars', 'Saturne', 'Uranus'],
+        answerIndex: 3,
+        hint: 'C\'est la 7e planète, très inclinée sur le côté.',
+        explanation: 'Sur Uranus, l\'axe de rotation est presque couché : chaque pôle connaît environ 40 ans (42 ans) de jour continu, puis ~40 ans de nuit !'
+      },
+      {
+        type: 'VRAI_FAUX',
+        question: 'Vrai ou Faux : Neptune est la planète la plus éloignée du Soleil dans notre système solaire.',
+        options: ['Vrai', 'Faux'],
+        answerIndex: 0,
+        hint: 'Compte les 8 planètes : Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, …',
+        explanation: 'C\'est VRAI ! Neptune est la 8e et dernière planète de notre système solaire (Pluton étant une planète naine).'
+      },
+      {
+        type: 'QCM',
+        question: 'Un astre suit une trajectoire tout autour d\'un autre astre plus gros. On dit qu\'il tourne en…',
+        visual: `
+          <svg viewBox="0 0 260 110" class="w-60 h-auto bg-slate-950/75 rounded-2xl border border-sky-400/30 p-1">
+            <ellipse cx="130" cy="55" rx="96" ry="38" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="6 4" />
+            <circle cx="130" cy="55" r="20" fill="#FACC15" />
+            <circle cx="226" cy="55" r="9" fill="#38BDF8" />
+            <polygon points="130,12 140,17 130,22" fill="#38BDF8" />
+          </svg>
+        `,
+        options: ['fusion', 'orbite', 'plasma', 'cratère'],
+        answerIndex: 1,
+        hint: 'Ce mot commence par la lettre O et est causé par la gravité.',
+        explanation: 'On dit qu\'il tourne en ORBITE autour de l\'astre plus massif grâce à la gravité.'
+      },
+      {
+        type: 'QCM',
+        question: 'En astronomie, que signifie le mot « révolution » ?',
+        options: [
+          'Faire un tour complet autour du Soleil',
+          'Se transformer en étoile filante',
+          'Produire de la lumière blanche',
+          'Avoir des anneaux de glace'
+        ],
+        answerIndex: 0,
+        hint: 'La Terre accomplit une révolution en 1 année (365 jours).',
+        explanation: 'Une révolution est le tour complet accompli par une planète (ou un autre corps céleste) autour du Soleil.'
+      },
+      {
+        type: 'QCM',
+        question: 'En plus du rayonnement du Soleil, quelles sont les deux caractéristiques essentielles qui permettent la vie sur Terre ?',
+        options: [
+          'Des anneaux et du plasma',
+          'De l\'oxygène et une bonne température',
+          'Des cratères et de la rouille',
+          'Des cyclones et des météorites'
+        ],
+        answerIndex: 1,
+        hint: 'Pense à ce que tu respires et au climat ni trop chaud ni trop froid de notre planète.',
+        explanation: 'L\'oxygène et une bonne température (en plus de l\'eau liquide et du rayonnement solaire) permettent la vie sur Terre.'
+      },
+      {
+        type: 'VRAI_FAUX',
+        question: 'Vrai ou Faux : Vénus est, pour nous sur Terre, la planète la plus brillante dans le ciel.',
+        options: ['Vrai', 'Faux'],
+        answerIndex: 0,
+        hint: 'On la surnomme même « l\'étoile du berger » tant elle brille au coucher ou au lever du Soleil.',
+        explanation: 'C\'est VRAI ! Vénus est la planète la plus lumineuse visible depuis la Terre.'
+      },
+      {
+        type: 'QCM',
+        question: 'Lequel de ces objets spatiaux est un satellite ARTIFICIEL (fabriqué par l\'humain) ?',
+        options: [
+          'La Lune',
+          'La Station spatiale internationale (ISS)',
+          'Titan (lune de Saturne)',
+          'Phobos (lune de Mars)'
+        ],
+        answerIndex: 1,
+        hint: 'Les astronautes y font des expériences scientifiques en orbite autour de la Terre.',
+        explanation: 'La Station spatiale internationale (ISS) a été construite par l\'être humain : c\'est donc un satellite artificiel !'
+      },
+      {
+        type: 'VRAI_FAUX',
+        question: 'Vrai ou Faux : Le Soleil permet la vie sur la Terre grâce à son rayonnement (chaleur et lumière).',
+        options: ['Vrai', 'Faux'],
+        answerIndex: 0,
+        hint: 'Sans la chaleur et la lumière du Soleil, la Terre serait gelée et plongée dans le noir.',
+        explanation: 'C\'est VRAI ! La fusion de l\'hydrogène en hélium dans le Soleil produit un rayonnement essentiel à la vie sur Terre.'
+      }
+    ];
+
+    /* État du Quiz */
+    let currentQIndex = 0;
+    let quizScore = 0;
+    let quizStreak = 0;
+    let bestStreak = 0;
+    let isAnswered = false;
+    let userAnswersLog = [];
+
+    function renderQuizQuestion() {
+      const q = QUIZ_QUESTIONS[currentQIndex];
+      if (!q) return;
+
+      isAnswered = false;
+
+      // Mise à jour HUD
+      document.getElementById('quiz-q-num').textContent = currentQIndex + 1;
+      document.getElementById('quiz-score').textContent = quizScore;
+      document.getElementById('quiz-streak').textContent = quizStreak;
+      document.getElementById('header-score-val').textContent = `${quizScore} / ${QUIZ_QUESTIONS.length}`;
+
+      const typeBadge = document.getElementById('quiz-type-badge');
+      typeBadge.textContent = q.type === 'VRAI_FAUX' ? 'Vrai ou Faux' : 'Choix multiple (QCM)';
+
+      // Barre de progression + fusée
+      const pct = Math.max(5, Math.round(((currentQIndex + 1) / QUIZ_QUESTIONS.length) * 100));
+      document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+      document.getElementById('quiz-rocket-marker').style.left = `calc(${pct}% - 14px)`;
+
+      // Visuel optionnel
+      const visualSlot = document.getElementById('quiz-visual-slot');
+      if (q.visual) {
+        visualSlot.innerHTML = q.visual;
+        visualSlot.classList.remove('hidden');
+      } else {
+        visualSlot.innerHTML = '';
+        visualSlot.classList.add('hidden');
+      }
+
+      // Texte de la question
+      document.getElementById('quiz-question-text').textContent = q.question;
+
+      // Réinitialiser l'indice et la rétroaction
+      const hintBox = document.getElementById('quiz-hint-box');
+      hintBox.classList.add('hidden');
+      hintBox.innerHTML = `<strong>💡 Indice :</strong> ${q.hint}`;
+      const hintBtn = document.getElementById('quiz-hint-btn');
+      hintBtn.disabled = false;
+      hintBtn.classList.remove('opacity-50');
+
+      const feedbackBox = document.getElementById('quiz-feedback-box');
+      feedbackBox.classList.add('hidden');
+
+      // Générer les boutons d'options
+      const grid = document.getElementById('quiz-options-grid');
+      grid.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-option rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3.5 text-base sm:text-lg font-bold text-slate-100';
+        btn.innerHTML = `
+          <span class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 font-game flex items-center justify-center shrink-0">
+            ${q.type === 'VRAI_FAUX' ? (idx === 0 ? '✔' : '✖') : letters[idx]}
+          </span>
+          <span class="leading-snug">${optText}</span>
+        `;
+        btn.addEventListener('click', () => handleAnswer(idx, btn));
+        grid.appendChild(btn);
+      });
+    }
+
+    function showHint() {
+      sfxHint();
+      const hintBox = document.getElementById('quiz-hint-box');
+      const hintBtn = document.getElementById('quiz-hint-btn');
+      hintBox.classList.remove('hidden');
+      hintBtn.disabled = true;
+      hintBtn.classList.add('opacity-50');
+    }
+
+    function handleAnswer(selectedIndex, clickedBtn) {
+      // Protection anti double-clic
+      if (isAnswered) return;
+      isAnswered = true;
+
+      const q = QUIZ_QUESTIONS[currentQIndex];
+      const isCorrect = selectedIndex === q.answerIndex;
+      const optionBtns = document.querySelectorAll('#quiz-options-grid .quiz-option');
+
+      optionBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.answerIndex) {
+          btn.classList.add('correct');
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.classList.add('wrong');
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      // Mise à jour score & série
+      if (isCorrect) {
+        quizScore++;
+        quizStreak++;
+        if (quizStreak > bestStreak) bestStreak = quizStreak;
+        sfxCorrect();
+        if (quizStreak > 0 && quizStreak % 5 === 0) {
+          launchConfetti(45);
+          showToast(`Série incroyable de ${quizStreak} bonnes réponses ! 🔥`, 'amber');
+        }
+      } else {
+        quizStreak = 0;
+        sfxWrong();
+      }
+
+      userAnswersLog.push({
+        num: currentQIndex + 1,
+        question: q.question,
+        chosen: q.options[selectedIndex],
+        correct: q.options[q.answerIndex],
+        isCorrect
+      });
+
+      document.getElementById('quiz-score').textContent = quizScore;
+      document.getElementById('quiz-streak').textContent = quizStreak;
+      document.getElementById('header-score-val').textContent = `${quizScore} / ${QUIZ_QUESTIONS.length}`;
+
+      // Afficher la rétroaction immédiate
+      const feedbackBox = document.getElementById('quiz-feedback-box');
+      const feedbackIcon = document.getElementById('quiz-feedback-icon');
+      const feedbackTitle = document.getElementById('quiz-feedback-title');
+      const feedbackDesc = document.getElementById('quiz-feedback-desc');
+      const nextBtn = document.getElementById('quiz-next-btn');
+
+      feedbackBox.classList.remove('hidden', 'bg-emerald-950/80', 'border-emerald-400', 'bg-rose-950/80', 'border-rose-400');
+      if (isCorrect) {
+        feedbackBox.classList.add('bg-emerald-950/80', 'border-emerald-400');
+        feedbackIcon.textContent = '🌟';
+        feedbackTitle.textContent = 'Excellente réponse !';
+        feedbackTitle.className = 'font-game text-xl font-bold text-emerald-300';
+      } else {
+        feedbackBox.classList.add('bg-rose-950/80', 'border-rose-400');
+        feedbackIcon.textContent = '🛰️';
+        feedbackTitle.textContent = 'Presque ! Voici la bonne réponse :';
+        feedbackTitle.className = 'font-game text-xl font-bold text-rose-300';
+      }
+
+      feedbackDesc.textContent = q.explanation;
+      nextBtn.textContent = currentQIndex === QUIZ_QUESTIONS.length - 1 ? 'Voir mes résultats 🏆' : 'Question suivante →';
+    }
+
+    function nextQuestion() {
+      sfxClick();
+      if (currentQIndex < QUIZ_QUESTIONS.length - 1) {
+        currentQIndex++;
+        renderQuizQuestion();
+      } else {
+        showQuizResults();
+      }
+    }
+
+    function showQuizResults() {
+      document.getElementById('quiz-active-card').classList.add('hidden');
+      const resultCard = document.getElementById('quiz-result-card');
+      resultCard.classList.remove('hidden');
+
+      const total = QUIZ_QUESTIONS.length;
+      const pct = Math.round((quizScore / total) * 100);
+
+      document.getElementById('result-score-big').textContent = `${quizScore} / ${total}`;
+      document.getElementById('result-percent').textContent = `${pct} %`;
+      document.getElementById('result-best-streak').textContent = `${bestStreak} 🔥`;
+
+      let rank = 'Apprenti Astronaute';
+      let emoji = '🧑‍🚀';
+      let msg = 'Tu es sur la bonne voie ! Relis l\'onglet Enseignement pour maîtriser tous les secrets des planètes et retente la mission.';
+
+      if (pct >= 90) {
+        rank = 'Commandant Galactique';
+        emoji = '🏆';
+        msg = 'Incroyable ! Tu maîtrises le système solaire comme un véritable expert de l\'Agence spatiale !';
+      } else if (pct >= 75) {
+        rank = 'Pilote Interstellaire';
+        emoji = '🚀';
+        msg = 'Bravo ! Tu as une très solide connaissance du système solaire. Encore un petit effort pour le score parfait !';
+      } else if (pct >= 55) {
+        rank = 'Explorateur de l\'Espace';
+        emoji = '🪐';
+        msg = 'Beau travail ! Jette un œil à tes petites erreurs ci-dessous pour devenir imbattable.';
+      }
+
+      document.getElementById('result-badge-emoji').textContent = emoji;
+      document.getElementById('result-rank-title').textContent = rank;
+      document.getElementById('result-message').textContent = msg;
+
+      // Liste récapitulative
+      const reviewList = document.getElementById('result-review-list');
+      reviewList.innerHTML = userAnswersLog.map((item) => `
+        <div class="rounded-xl p-3 text-sm border ${item.isCorrect ? 'bg-emerald-950/40 border-emerald-500/30' : 'bg-rose-950/40 border-rose-500/35'}">
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-bold text-slate-100">Q${item.num}. ${item.question}</span>
+            <span class="shrink-0 font-bold ${item.isCorrect ? 'text-emerald-300' : 'text-rose-300'}">${item.isCorrect ? '✔ Juste' : '✖ À revoir'}</span>
+          </div>
+          <div class="text-xs mt-1 text-slate-300">
+            Ta réponse : <strong class="${item.isCorrect ? 'text-emerald-300' : 'text-rose-300'}">${item.chosen}</strong>
+            ${!item.isCorrect ? ` • Bonne réponse : <strong class="text-emerald-300">${item.correct}</strong>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      sfxVictory();
+      launchConfetti(pct >= 70 ? 140 : 65);
+    }
+
+    function restartQuiz() {
+      sfxClick();
+      currentQIndex = 0;
+      quizScore = 0;
+      quizStreak = 0;
+      bestStreak = 0;
+      isAnswered = false;
+      userAnswersLog = [];
+
+      document.getElementById('quiz-result-card').classList.add('hidden');
+      document.getElementById('quiz-active-card').classList.remove('hidden');
+      renderQuizQuestion();
+      showToast('Nouvelle mission spatiale lancée ! 🚀', 'sky');
+    }
+
+    /* ========================================================================
+       6. CORRIGÉ INTERACTIF (ONGLET 3 — MODE TNI & QUESTION 15 ILLUSTRÉE)
+       ======================================================================== */
+    function toggleSingleAnswer(btn) {
+      sfxClick();
+      const article = btn.closest('.corrige-item');
+      if (!article) return;
+      const isNowHidden = article.classList.toggle('answer-hidden');
+      btn.textContent = isNowHidden ? 'Révéler' : 'Masquer';
+    }
+
+    function setAllAnswersVisible(visible) {
+      sfxClick();
+      document.querySelectorAll('.corrige-item').forEach((article) => {
+        article.classList.toggle('answer-hidden', !visible);
+        const btn = article.querySelector('.toggle-ans-btn');
+        if (btn) btn.textContent = visible ? 'Masquer' : 'Révéler';
+      });
+      showToast(visible ? 'Toutes les réponses sont affichées 👁️' : 'Réponses masquées pour le TNI 🙈', visible ? 'green' : 'sky');
+    }
+
+    /* Données illustrées pour la question 15 (a à f) */
+    const Q15_ITEMS = [
+      {
+        letter: 'a)',
+        label: 'La Lune',
+        type: 'Satellite naturel',
+        isNatural: true,
+        svg: `<svg viewBox="0 0 80 80" class="w-16 h-16"><circle cx="40" cy="40" r="28" fill="#CBD5E1"/><circle cx="30" cy="30" r="6" fill="#94A3B8"/><circle cx="50" cy="48" r="8" fill="#94A3B8"/><circle cx="46" cy="26" r="4" fill="#94A3B8"/></svg>`
+      },
+      {
+        letter: 'b)',
+        label: 'Satellite de communication',
+        type: 'Satellite artificiel',
+        isNatural: false,
+        svg: `<svg viewBox="0 0 80 80" class="w-16 h-16"><rect x="6" y="30" width="22" height="20" rx="2" fill="#0284C7" stroke="#7DD3FC" stroke-width="2"/><rect x="52" y="30" width="22" height="20" rx="2" fill="#0284C7" stroke="#7DD3FC" stroke-width="2"/><rect x="30" y="26" width="20" height="28" rx="4" fill="#FBBF24"/><line x1="40" y1="54" x2="40" y2="66" stroke="#E2E8F0" stroke-width="2.5"/><path d="M31 66 Q40 58 49 66" fill="none" stroke="#E2E8F0" stroke-width="2.5"/></svg>`
+      },
+      {
+        letter: 'c)',
+        label: 'Station spatiale (ISS)',
+        type: 'Satellite artificiel',
+        isNatural: false,
+        svg: `<svg viewBox="0 0 80 80" class="w-16 h-16"><line x1="10" y1="40" x2="70" y2="40" stroke="#CBD5E1" stroke-width="4"/><rect x="12" y="16" width="12" height="48" rx="2" fill="#D97706" stroke="#FDE68A" stroke-width="1.5"/><rect x="56" y="16" width="12" height="48" rx="2" fill="#D97706" stroke="#FDE68A" stroke-width="1.5"/><rect x="33" y="30" width="14" height="20" rx="3" fill="#E2E8F0"/></svg>`
+      },
+      {
+        letter: 'd)',
+        label: 'Lune de Jupiter (Europe)',
+        type: 'Satellite naturel',
+        isNatural: true,
+        svg: `<svg viewBox="0 0 80 80" class="w-16 h-16"><circle cx="40" cy="40" r="27" fill="#E0F2FE"/><path d="M18 35 Q40 28 62 42" fill="none" stroke="#93C5FD" stroke-width="2.5"/><path d="M22 50 Q42 44 58 55" fill="none" stroke="#60A5FA" stroke-width="2"/></svg>`
+      },
+      {
+        letter: 'e)',
+        label: 'Télescope spatial (Hubble)',
+        type: 'Satellite artificiel',
+        isNatural: false,
+        svg: `<svg viewBox="0 0 80 80" class="w-16 h-16"><rect x="24" y="28" width="32" height="24" rx="5" fill="#94A3B8" stroke="#E2E8F0" stroke-width="2"/><rect x="56" y="32" width="10" height="16" rx="2" fill="#38BDF8"/><rect x="30" y="10" width="20" height="14" rx="2" fill="#1D4ED8" stroke="#93C5FD" stroke-width="1.5"/><rect x="30" y="56" width="20" height="14" rx="2" fill="#1D4ED8" stroke="#93C5FD" stroke-width="1.5"/></svg>`
+      },
+      {
+        letter: 'f)',
+        label: 'Lune de Mars (Phobos)',
+        type: 'Satellite naturel',
+        isNatural: true,
+        svg: `<svg viewBox="0 0 80 80" class="w-16 h-16"><ellipse cx="40" cy="42" rx="26" ry="21" fill="#A8A29E"/><circle cx="32" cy="37" r="7" fill="#78716C"/><circle cx="50" cy="46" r="5" fill="#78716C"/></svg>`
+      }
+    ];
+
+    function renderQ15Grid() {
+      const grid = document.getElementById('q15-grid');
+      if (!grid) return;
+      grid.innerHTML = Q15_ITEMS.map((item, idx) => `
+        <div onclick="flipQ15Item(${idx})" class="cursor-pointer rounded-2xl bg-slate-900/80 border ${item.isNatural ? 'border-emerald-400/45' : 'border-sky-400/45'} p-3.5 flex items-center gap-3 hover:brightness-110 transition-all" title="Cliquer pour basculer Naturel / Artificiel selon votre feuille">
+          <div class="shrink-0 bg-slate-950/70 rounded-xl p-1.5 border border-white/10">
+            ${item.svg}
+          </div>
+          <div>
+            <div class="text-xs text-slate-400 font-bold">${item.letter} ${item.label}</div>
+            <div class="mt-1 inline-block px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold ${item.isNatural ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/50' : 'bg-sky-500/20 text-sky-300 border border-sky-400/50'}">
+              ✔ ${item.type}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function flipQ15Item(idx) {
+      sfxClick();
+      const item = Q15_ITEMS[idx];
+      if (!item) return;
+      item.isNatural = !item.isNatural;
+      item.type = item.isNatural ? 'Satellite naturel' : 'Satellite artificiel';
+      renderQ15Grid();
+    }
+
+    /* ========================================================================
+       7. ANIMATION CHAMP D'ÉTOILES (CANVAS RESPONSIVE)
+       ======================================================================== */
+    const starCanvas = document.getElementById('starfield-canvas');
+    const starCtx = starCanvas.getContext('2d');
+    let stars = [];
+
+    function initStars() {
+      starCanvas.width = window.innerWidth;
+      starCanvas.height = window.innerHeight;
+      const count = Math.min(140, Math.floor((window.innerWidth * window.innerHeight) / 9500));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * starCanvas.width,
+        y: Math.random() * starCanvas.height,
+        r: Math.random() * 1.6 + 0.4,
+        alpha: Math.random(),
+        speed: Math.random() * 0.015 + 0.004
+      }));
+    }
+
+    function animateStars() {
+      starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+      for (const s of stars) {
+        s.alpha += s.speed;
+        if (s.alpha > 1 || s.alpha < 0.15) s.speed *= -1;
+        starCtx.beginPath();
+        starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        starCtx.fillStyle = `rgba(224, 242, 254, ${Math.max(0.1, Math.min(1, s.alpha))})`;
+        starCtx.fill();
+      }
+      requestAnimationFrame(animateStars);
+    }
+
+    /* ========================================================================
+       8. ANIMATION CONFETTIS DE VICTOIRE (CANVAS)
+       ======================================================================== */
+    const confCanvas = document.getElementById('confetti-canvas');
+    const confCtx = confCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiAnimating = false;
+
+    function resizeConfetti() {
+      confCanvas.width = window.innerWidth;
+      confCanvas.height = window.innerHeight;
+    }
+
+    function launchConfetti(amount = 100) {
+      resizeConfetti();
+      const palette = ['#38BDF8', '#A855F7', '#FBBF24', '#34D399', '#FB7185', '#FDE047'];
+      for (let i = 0; i < amount; i++) {
+        confettiPieces.push({
+          x: Math.random() * confCanvas.width,
+          y: -20 - Math.random() * 120,
+          w: Math.random() * 9 + 5,
+          h: Math.random() * 6 + 4,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          vx: (Math.random() - 0.5) * 4,
+          vy: Math.random() * 3.5 + 2.5,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.18
+        });
+      }
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+      confettiPieces = confettiPieces.filter((p) => p.y < confCanvas.height + 30);
+      for (const p of confettiPieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.angle += p.spin;
+        confCtx.save();
+        confCtx.translate(p.x, p.y);
+        confCtx.rotate(p.angle);
+        confCtx.fillStyle = p.color;
+        confCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        confCtx.restore();
+      }
+      if (confettiPieces.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimating = false;
+      }
+    }
+
+    /* ========================================================================
+       9. INITIALISATION AU CHARGEMENT DE LA PAGE
+       ======================================================================== */
+    window.addEventListener('resize', () => {
+      initStars();
+      resizeConfetti();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('planet-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          closePlanetModal();
+        }
+      }
+    });
+
+    window.onload = function () {
+      initStars();
+      animateStars();
+      resizeConfetti();
+      initSolarOrbitView();
+      renderQuizQuestion();
+      renderQ15Grid();
+    };
+  </script>
+</body>
+</html>
